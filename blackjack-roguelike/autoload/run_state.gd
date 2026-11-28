@@ -42,11 +42,16 @@ var deck: Array = [] #will change once someone finishes the card resource
 var beaten_bosses: Array[String] = []
 var flags: Array[String] = []
 
+
 func reset_run():
 	max_hp = START_HP
 	hp = max_hp
 	money = 0
 	inventory.clear()
+
+	# reset held and active power-ups
+	UpgradeDB.reset_power_ups()
+
 	_recalc()
 	deck.clear()
 	beaten_bosses.clear()
@@ -54,6 +59,7 @@ func reset_run():
 	flags.clear()
 	hp_changed.emit(hp, max_hp)
 	money_changed.emit(money)
+
 
 
 func take_damage(amount):
@@ -93,9 +99,24 @@ func _recalc() -> void:
 	stats = UpgradeDB.calc_stats(inventory)
 	inventory_changed.emit()
 
+
 func add_item(id: String) -> void:
+	if not UpgradeDB.has_item(id):
+		return
+
+	if not can_add(id):
+		return
+
+	# active power-ups are managed by the UpgradeDB
+	if UpgradeDB.get_kind(id) == "active":
+		UpgradeDB.add_power_up(id)
+		inventory_changed.emit()
+		return
+
+	# drinks and passive upgrades remain in inventory
 	inventory.append(id)
 	_recalc()
+
 
 func drink_count() -> int:
 	var n := 0
