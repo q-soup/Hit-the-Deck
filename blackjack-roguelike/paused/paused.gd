@@ -12,6 +12,11 @@ func _ready() -> void:
 	quit_confirm_panel.hide()
 	RunState.pause_toggled.connect(_on_pause_toggled)
 	
+func _input(event):
+	if event.is_action_pressed("pause"):
+		get_viewport().set_input_as_handled()
+		_on_resume_button_pressed()
+
 func _on_pause_toggled(is_paused: bool):
 	get_tree().paused = true
 	visible = is_paused
@@ -21,6 +26,7 @@ func _on_pause_toggled(is_paused: bool):
 func _on_resume_button_pressed():
 	RunState.set_paused(false)
 	get_tree().paused = false
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	
 func _on_controls_button_pressed():
 	visible = false
