@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" uid="uid://cx6cffjwu3th4" path="res://art/ui/ui_sheet.png" id="4_3lxov"]
 [ext_resource type="Texture2D" uid="uid://2p2jnrgs7fnb" path="res://art/cards/fiches addon (Poker Cards).png" id="5_a2hso"]
 [ext_resource type="StyleBox" uid="uid://bw3c6m0xidix6" path="res://art/ui/brass_button.tres" id="6_l23rs"]
+[ext_resource type="Texture2D" uid="uid://bilpwgkifbsrs" path="res://art/ui/chip_icon.tres" id="7_ik16v"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_0pwlh"]
 texture = ExtResource("4_3lxov")
@@ -150,10 +151,6 @@ texture_margin_bottom = 8.0
 region_rect = Rect2(1112, 2, 48, 28)
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_k4bry"]
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_3c63w"]
-atlas = ExtResource("5_a2hso")
-region = Rect2(0, 66, 32, 30)
 
 [node name="BattleUI" type="CanvasLayer" unique_id=818283804]
 script = ExtResource("1_3hth4")
@@ -631,7 +628,7 @@ offset_top = 312.0
 offset_right = 125.0
 offset_bottom = 342.0
 scale = Vector2(0.7, 0.7)
-texture = SubResource("AtlasTexture_3c63w")
+texture = ExtResource("7_ik16v")
 
 [node name="Money" type="Label" parent="Root/PlayerPanel" unique_id=1731464875]
 layout_mode = 0

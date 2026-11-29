@@ -2,8 +2,10 @@
 
 [ext_resource type="Texture2D" uid="uid://dje6jo770mfw0" path="res://art/shop items/ui/slot kit/Sprites/reel_frame_2x.png" id="1_23j3b"]
 [ext_resource type="Texture2D" uid="uid://cb30w8neuruu8" path="res://art/shop items/ui/slot kit/Sprites/banner_jackpot.png" id="2_855y2"]
+[ext_resource type="Texture2D" uid="uid://bilpwgkifbsrs" path="res://art/ui/chip_icon.tres" id="3_855y2"]
 
 [node name="ShopSlot" type="Control" unique_id=1519729022]
+custom_minimum_size = Vector2(116, 124)
 layout_mode = 3
 anchors_preset = 0
 offset_right = 116.0
@@ -57,6 +59,8 @@ horizontal_alignment = 1
 [node name="Buy" type="Button" parent="." unique_id=381063201]
 layout_mode = 0
 offset_left = 30.0
-offset_top = 100.0
+offset_top = 92.0
 offset_right = 86.0
-offset_bottom = 124.0
+offset_bottom = 116.0
+theme_override_constants/icon_max_width = 16
+icon = ExtResource("3_855y2")
