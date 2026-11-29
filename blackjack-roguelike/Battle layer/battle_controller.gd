@@ -4,6 +4,9 @@ signal finished(won: bool)
 
 const BATTLE_UI_SCENE: PackedScene = preload("res://Battle layer/battle_ui.tscn")
 
+var shown_player := 0 #how many cards were already on screen
+var shown_dealer := 0
+var hole_revealed := false
 @onready var game = $Blackjack
 var battle_ui
 var dealer: DealerData
@@ -50,6 +53,9 @@ func _on_next_round_pressed() -> void:
 		finished.emit(boss_hp == 0)
 		return
 	battle_ui.reset_for_new_round()
+	shown_player = 0
+	shown_dealer = 0
+	hole_revealed = false
 	game.start_round()
 	refresh_ui()
 
@@ -69,6 +75,7 @@ func _on_round_ended(result: String, message: String) -> void:
 	elif result == "lose":
 		var taken := maxi(1, boss_damage - s.armor)
 		RunState.take_damage(taken)
+		battle_ui.float_text(battle_ui.player_bar, "-%d" % taken, Color("e43b44"))
 		if s.thorns > 0.0:
 			boss_hp = max(boss_hp - ceili(taken * s.thorns), 0)
 		if dealer != null and boss_hp > 0:
@@ -87,12 +94,19 @@ func _on_round_ended(result: String, message: String) -> void:
 # Redraws both hands from the blackjack script's data
 func refresh_ui() -> void:
 	battle_ui.clear_hands()
-	for card in game.player_hand:
-		battle_ui.add_card(false, card)
+	for i in game.player_hand.size():
+		var anim := "pop" if i >= shown_player else ""
+		battle_ui.add_card(false, game.player_hand[i], false, anim, (i - shown_player) * 0.12) #new cards come in one after another
 	for i in game.dealer_hand.size():
-		# Dealer's second card stays face down until the round is over
 		var hidden: bool = (i == 1 and not game.round_over)
-		battle_ui.add_card(true, game.dealer_hand[i], hidden)
+		var anim := "pop" if i >= shown_dealer else ""
+		if i == 1 and game.round_over and not hole_revealed:
+			anim = "flip" #dealers hidden card flips over
+		battle_ui.add_card(true, game.dealer_hand[i], hidden, anim, (i - shown_dealer) * 0.12)
+		shown_player = game.player_hand.size()
+	shown_dealer = game.dealer_hand.size()
+	if game.round_over:
+		hole_revealed = true
 	battle_ui.set_hp(RunState.hp, boss_hp)
 	var dealer_shown: Array[String] = [game.dealer_hand[0]] #only count the face up card till the round ends
 	if game.round_over:
