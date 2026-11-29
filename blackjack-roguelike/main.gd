@@ -1,6 +1,7 @@
 extends Node
 
 const BATTLE_SCENE: PackedScene = preload("res://Battle layer/battle_controller.tscn")
+const SHOP_SCENE: PackedScene = preload("res://Slot Machine/SlotShop.tscn")
 
 @onready var world = $Floor1Casino
 @onready var battle_layer = $BattleLayer
@@ -8,6 +9,7 @@ const BATTLE_SCENE: PackedScene = preload("res://Battle layer/battle_controller.
 
 var battle = null
 var current_boss = null
+var shop = null
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -18,6 +20,10 @@ func _ready() -> void:
 		
 	for fodder_enemy in get_tree().get_nodes_in_group("fodder_enemy"):
 		fodder_enemy.battle_requested.connect(start_battle)
+	
+	for machine in get_tree().get_nodes_in_group("shop"):
+		machine.shop_requested.connect(open_shop)
+		
 func start_battle(boss) -> void:
 	if battle != null:
 		return
@@ -52,3 +58,17 @@ func _on_battle_finished(won: bool) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and event.keycode == KEY_F1:
 		RunState.earn_money(100)   # TEMP: testing only
+
+func open_shop() -> void:
+	if shop != null or battle != null:
+		return
+	world.process_mode = Node.PROCESS_MODE_DISABLED #freeze the floor while shopping
+	shop = SHOP_SCENE.instantiate()
+	battle_layer.add_child(shop) #battle layer is on screen + always runs
+	shop.closed.connect(close_shop)
+
+func close_shop() -> void:
+	shop.queue_free()
+	shop = null
+	world.set_deferred("process_mode", Node.PROCESS_MODE_PAUSABLE) #deferred so leaving doesnt instantly reopen it like that glitch we had with the battle
+	

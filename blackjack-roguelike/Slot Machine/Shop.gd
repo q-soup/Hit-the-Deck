@@ -1,60 +1,80 @@
 extends Control
 
 signal closed
+const CHIP_ICON = preload("res://art/ui/chip_icon.tres")
 
-@export var shop_kind := "passive"    # set to "drink" on the bartender scene
+@export var shop_kind := "upgrade" #passives + actives, no drinks
 
 var reroll_cost := 2
 var current_items: Array[String] = []
 var sold: Array[bool] = []
 
-@onready var item_buttons: Array = $GridContainer.get_children()
-@onready var reroll_button: Button = $RerollButton
+@onready var slots: Array = $Grid.get_children()
+@onready var lever: AnimatedSprite2D = $Lever
+@onready var reroll_button: Button = $Lever/RerollButton
 @onready var money_label: Label = $MoneyLabel
 @onready var close_button: Button = $CloseButton
-
+@onready var info_icon: TextureRect = $Info/Icon
+@onready var info_name: Label = $Info/Name
+@onready var info_rarity: Label = $Info/Rarity
+@onready var info_desc: Label = $Info/Desc
 
 func _ready() -> void:
-	RunState.earn_money(100)
-	for i in item_buttons.size():
-		item_buttons[i].pressed.connect(_on_item_pressed.bind(i))
+	reroll_button.text = str(reroll_cost)
+	#RunState.earn_money(500) #uncomment to test since we can;t earn money yet
+	for i in slots.size():
+		var buy: Button = slots[i].get_node("Buy")
+		buy.pressed.connect(_on_item_pressed.bind(i))
+		buy.mouse_entered.connect(show_info.bind(i))
+		buy.focus_entered.connect(show_info.bind(i)) #so controller shows info too
 	reroll_button.pressed.connect(_on_reroll_pressed)
 	close_button.pressed.connect(func(): closed.emit())
-
 	RunState.money_changed.connect(_on_money_changed)
 	roll_items()
 	_on_money_changed(RunState.money)
-
+	slots[0].get_node("Buy").grab_focus()
 
 func roll_items() -> void:
-	current_items = UpgradeDB.roll_items(shop_kind, item_buttons.size())
+	current_items = UpgradeDB.roll_items(shop_kind, slots.size())
 	sold.clear()
-	sold.resize(item_buttons.size())
+	sold.resize(slots.size())
 	sold.fill(false)
 	refresh_buttons()
-
+	show_info(0)
 
 func refresh_buttons() -> void:
-	if current_items.is_empty():
-		return
-	for i in item_buttons.size():
-		var btn: Button = item_buttons[i]
-		if i >= current_items.size():
-			btn.visible = false
+	for i in slots.size():
+		var slot: Control = slots[i]
+		slot.visible = i < current_items.size()
+		if not slot.visible:
 			continue
 		var id: String = current_items[i]
 		var item: Dictionary = UpgradeDB.ITEMS[id]
-		var price : int = UpgradeDB.price_of(id)
-		btn.tooltip_text = item.desc
+		var price := UpgradeDB.price_of(id)
+		var name_label: Label = slot.get_node("Name")
+		var buy: Button = slot.get_node("Buy")
+		slot.get_node("Icon").texture = load("res://art/ui/icons/%s.png" % id) #icon file is named after the item id		name_label.text = item.name
+		name_label.modulate = UpgradeDB.QUALITY_COLOR[item.quality] #name color = rarity
+		slot.get_node("Jackpot").visible = item.quality == 4 and not sold[i]
 		if sold[i]:
-			btn.text = "SOLD"
-			btn.disabled = true
+			buy.text = "SOLD"
+			buy.icon = null #no chip on sold ones
+			buy.disabled = true
 		else:
-			btn.text = "%s\n%s\n$%d" % [item.name, UpgradeDB.QUALITY_NAME[item.quality], price]
-			btn.disabled = not RunState.can_afford(price) or not RunState.can_add(id)
-	reroll_button.text = "Reroll ($%d)" % reroll_cost
+			buy.text = str(price)
+			buy.icon = CHIP_ICON
+			buy.disabled = not RunState.can_afford(price) or not RunState.can_add(id)
 	reroll_button.disabled = not RunState.can_afford(reroll_cost)
 
+func show_info(i: int) -> void:
+	if i >= current_items.size():
+		return
+	var item: Dictionary = UpgradeDB.ITEMS[current_items[i]]
+	info_icon.texture = load("res://art/ui/icons/%s.png" % current_items[i])
+	info_name.text = item.name
+	info_rarity.text = UpgradeDB.QUALITY_NAME[item.quality]
+	info_rarity.modulate = UpgradeDB.QUALITY_COLOR[item.quality]
+	info_desc.text = item.desc
 
 func _on_item_pressed(index: int) -> void:
 	var id: String = current_items[index]
@@ -66,12 +86,17 @@ func _on_item_pressed(index: int) -> void:
 	sold[index] = true
 	refresh_buttons()
 
-
 func _on_reroll_pressed() -> void:
-	if RunState.spend_money(reroll_cost):
-		roll_items()
-
+	if not RunState.spend_money(reroll_cost):
+		return
+	lever.play("pull")
+	for s in slots: #quick blink so it feels like the reels spun
+		var t := create_tween()
+		t.tween_property(s.get_node("Icon"), "modulate:a", 0.0, 0.1)
+		t.tween_property(s.get_node("Icon"), "modulate:a", 1.0, 0.1)
+	await get_tree().create_timer(0.1).timeout #swap items while theyre invisible
+	roll_items()
 
 func _on_money_changed(amount: int) -> void:
-	money_label.text = "$%d" % amount
+	money_label.text = str(amount)
 	refresh_buttons()

@@ -2,6 +2,7 @@
 
 [ext_resource type="TileSet" uid="uid://05vmlc6x1po3" path="res://floors/casino/casino_tileset.tres" id="1_glgul"]
 [ext_resource type="PackedScene" uid="uid://cia20bow1umc2" path="res://floors/casino/props/slot_machine.tscn" id="2_73kc5"]
+[ext_resource type="PackedScene" uid="uid://54c1sr4jrb3o" path="res://interactables/shop_machine.tscn" id="3_khug1"]
 
 [node name="Floor1Casino" type="Node2D" unique_id=1757320050]
 y_sort_enabled = true
@@ -72,3 +73,6 @@ position = Vector2(208, 288)
 
 [node name="SlotMachine8" parent="." unique_id=1067766881 instance=ExtResource("2_73kc5")]
 position = Vector2(224, 288)
+
+[node name="ShopMachine" parent="." unique_id=1219544337 instance=ExtResource("3_khug1")]
+position = Vector2(648, 70)

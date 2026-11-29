@@ -1,0 +1,7 @@
+[gd_resource type="AtlasTexture" format=3 uid="uid://bilpwgkifbsrs"]
+
+[ext_resource type="Texture2D" uid="uid://2p2jnrgs7fnb" path="res://art/cards/fiches addon (Poker Cards).png" id="1_vpu5v"]
+
+[resource]
+atlas = ExtResource("1_vpu5v")
+region = Rect2(0, 66, 32, 30)

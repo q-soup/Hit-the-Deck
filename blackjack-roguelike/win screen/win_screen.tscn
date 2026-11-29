@@ -251,3 +251,5 @@ position = Vector2(490, 340)
 texture = ExtResource("6_201ku")
 region_enabled = true
 region_rect = Rect2(190.33403, 157.83334, 36.666656, 34.166656)
+
+[connection signal="pressed" from="Button" to="." method="_on_try_again_pressed"]
