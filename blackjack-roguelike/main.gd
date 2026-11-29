@@ -5,7 +5,8 @@ const SHOP_SCENE: PackedScene = preload("res://Slot Machine/SlotShop.tscn")
 
 @onready var world = $Floor1Casino
 @onready var battle_layer = $BattleLayer
-@onready var is_final_boss = $is_final_boss
+@onready var inventory_panel: PanelContainer = $BattleLayer/InventoryPanel
+@onready var inventory_items: Label = $BattleLayer/InventoryPanel/Items
 
 var battle = null
 var current_boss = null
@@ -72,3 +73,26 @@ func close_shop() -> void:
 	shop = null
 	world.set_deferred("process_mode", Node.PROCESS_MODE_PAUSABLE) #deferred so leaving doesnt instantly reopen it like that glitch we had with the battle
 	
+func _input(event: InputEvent) -> void:
+	if not (event is InputEventKey):
+		return
+	if event.keycode != KEY_E or not event.pressed or event.echo:
+		return
+	if battle != null or shop != null or get_tree().paused:
+		return
+
+	inventory_panel.visible = not inventory_panel.visible
+
+	if inventory_panel.visible:
+		var lines := PackedStringArray(["Inventory"])
+		if RunState.inventory.is_empty():
+			lines.append("Your inventory is empty.")
+		for id in RunState.inventory:
+			lines.append(UpgradeDB.ITEMS[id]["name"])
+		lines.append("Press E to close.")
+		inventory_items.text = "\n".join(lines)
+		world.process_mode = Node.PROCESS_MODE_DISABLED
+	else:
+		world.process_mode = Node.PROCESS_MODE_PAUSABLE
+
+	get_viewport().set_input_as_handled()
