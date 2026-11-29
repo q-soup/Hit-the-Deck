@@ -66,6 +66,7 @@ func _input(event: InputEvent) -> void:
 		stand_pressed.emit()
 	elif event.is_action_pressed("continue") and next_round_button.visible:
 		get_viewport().set_input_as_handled()
+		next_round_pressed.emit()
 
 
 func add_card(to_dealer: bool, text: String, face_down := false) -> void:
