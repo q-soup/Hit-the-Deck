@@ -69,10 +69,23 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
-func add_card(to_dealer: bool, text: String, face_down := false) -> void:
+func add_card(to_dealer: bool, text: String, face_down := false, anim := "", delay := 0.0) -> void:
 	var card = CARD_SCENE.instantiate()
 	(dealer_hand if to_dealer else player_hand).add_child(card)
 	card.set_card(text, face_down)
+	card.pivot_offset = card.custom_minimum_size / 2 #scale from the middle
+	if anim == "pop":
+		card.scale = Vector2(0.6, 0.6)
+		card.modulate.a = 0.0
+		var t := create_tween().set_parallel()
+		t.tween_property(card, "scale", Vector2.ONE, 0.18).set_delay(delay).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		t.tween_property(card, "modulate:a", 1.0, 0.12).set_delay(delay)
+	elif anim == "flip":
+		card.set_card(text, true) #start on the back
+		var t := create_tween()
+		t.tween_property(card, "scale:x", 0.0, 0.1)
+		t.tween_callback(card.set_card.bind(text, false)) #swap to the face halfway thru
+		t.tween_property(card, "scale:x", 1.0, 0.1)
 	fit_hand(dealer_hand, deck.get_global_rect().end.x, boss_bar.get_global_rect().position.x)
 	fit_hand(player_hand, player_bar.get_global_rect().end.x, e_hint.get_global_rect().position.x)
 
@@ -87,6 +100,10 @@ func clear_hands() -> void:
 func show_result(text: String) -> void:
 	banner_label.text = text
 	next_round_button.show()
+	var banner: Control = $Root/Banner
+	banner.pivot_offset = banner.size / 2
+	banner.scale = Vector2(1.3, 1.3)
+	create_tween().tween_property(banner, "scale", Vector2.ONE, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 func set_buttons_enabled(enabled: bool) -> void:
 	hit_button.disabled = not enabled
@@ -139,9 +156,11 @@ func set_deck_count(n: int) -> void:
 
 func react(result: String) -> void:
 	if result == "win":
+		shake($Root/BossPanel)
 		portrait.play("shake")
 		player_portrait.play("nod") #happy bc i won
 	elif result == "lose":
+		shake($Root/PlayerPanel, 6.0) 
 		portrait.play("nod")
 		player_portrait.play("shake")
 
@@ -170,4 +189,23 @@ func set_dealer_items(ids: Array) -> void:
 		var row := Label.new()
 		row.text = "[%s] %s: %s" % [UpgradeDB.QUALITY_NAME[item.quality], item.name, item.desc]
 		dealer_items_box.add_child(row)
-		
+
+var home := {} 
+func shake(node: Control, strength := 4.0) -> void:
+	var start: Vector2 = home.get_or_add(node, node.position)
+	var t := create_tween()
+	for i in 4:
+		t.tween_property(node, "position", start + Vector2(randf_range(-strength, strength), randf_range(-strength, strength)), 0.04)
+	t.tween_property(node, "position", start, 0.04)
+
+func float_text(target: Control, text: String, color: Color) -> void:
+	var l := Label.new()
+	l.text = text
+	l.modulate = color
+	l.add_theme_font_size_override("font_size", 32)
+	$Root.add_child(l)
+	l.global_position = target.global_position + Vector2(target.size.x / 2 - 16, -24)
+	var t := create_tween().set_parallel()
+	t.tween_property(l, "position:y", l.position.y - 24, 0.6).set_ease(Tween.EASE_OUT)
+	t.tween_property(l, "modulate:a", 0.0, 0.4).set_delay(0.3)
+	t.chain().tween_callback(l.queue_free) #clean up after
