@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://s4emaes1ydvy"]
 
+[ext_resource type="Script" uid="uid://b78q3h2fsfohp" path="res://interactables/bartender_scene.gd" id="1_3v6h0"]
 [ext_resource type="Texture2D" uid="uid://bw613d6y0tbuu" path="res://art/tilsets/casino/2D_TopDown_Tileset_Casino_1024x512.png" id="1_t5sm5"]
 [ext_resource type="Texture2D" uid="uid://bxglrb76llnre" path="res://art/drinks/Screenshot_2026-11-27_at_3.30.31_PM-removebg-preview.png" id="2_3v6h0"]
 [ext_resource type="Texture2D" uid="uid://clnnot3lk6pls" path="res://art/drinks/Basic Pack.png" id="3_gnebd"]
@@ -37,6 +38,7 @@ content_margin_bottom = 7.0
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_hmdlj"]
 
 [node name="bartender_scene" type="CanvasLayer" unique_id=780137211]
+script = ExtResource("1_3v6h0")
 
 [node name="ColorRect" type="ColorRect" parent="." unique_id=402239734]
 offset_right = 652.0
@@ -210,3 +212,12 @@ offset_right = 455.0
 offset_bottom = 247.0
 text = "Galaxy 
 Cocktail"
+
+[node name="Button4" type="Button" parent="." unique_id=1434845069]
+offset_left = 575.0
+offset_top = 6.0
+offset_right = 637.0
+offset_bottom = 36.0
+text = "Back"
+
+[connection signal="pressed" from="Button4" to="." method="_on_back_pressed"]
