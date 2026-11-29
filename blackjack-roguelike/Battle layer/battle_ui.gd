@@ -59,13 +59,12 @@ func _input(event: InputEvent) -> void:
 		return
 
 	if event.is_action_pressed("hit") and not hit_button.disabled:
+		get_viewport().set_input_as_handled() 
 		hit_pressed.emit()
-		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("stand") and not stand_button.disabled:
-		stand_pressed.emit()
 		get_viewport().set_input_as_handled()
+		stand_pressed.emit()
 	elif event.is_action_pressed("continue") and next_round_button.visible:
-		next_round_pressed.emit()
 		get_viewport().set_input_as_handled()
 
 
