@@ -122,25 +122,26 @@ region_enabled = true
 region_rect = Rect2(848.2271, 147.10745, 100.760864, 117.518524)
 
 [node name="Sprite2D2" type="Sprite2D" parent="Node2D" unique_id=838729813]
-position = Vector2(545, 116.00001)
-scale = Vector2(0.40944886, 0.41414136)
+position = Vector2(546.3269, 115)
+scale = Vector2(0.4589648, 0.45454544)
 texture = ExtResource("5_qxegb")
 region_enabled = true
 region_rect = Rect2(938.85864, 0, 254.72388, 198.975)
 
 [node name="Label3" type="Label" parent="Node2D" unique_id=1291829084]
-offset_left = 561.00006
-offset_top = 82.0
-offset_right = 619.00006
-offset_bottom = 222.0
-scale = Vector2(0.48, 0.48)
+offset_left = 566.1539
+offset_top = 83.84615
+offset_right = 631.1539
+offset_bottom = 257.23077
+scale = Vector2(0.43, 0.43)
 theme_override_constants/line_spacing = 4
 text = "Continue
 
 Hit
 
 
-Stand
+Stand/
+Inventory
 
 Interact"
 horizontal_alignment = 1
@@ -274,7 +275,7 @@ offset_top = 291.0
 offset_right = 64.0
 offset_bottom = 305.0
 theme_override_colors/font_color = Color(1, 0.21960784, 0.05882353, 1)
-text = "Stand"
+text = "Stand/Inventory"
 
 [node name="Label11" type="Label" parent="." unique_id=1640002493]
 offset_left = 203.0

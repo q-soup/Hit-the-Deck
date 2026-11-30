@@ -1,7 +1,20 @@
 extends CanvasLayer
 
-const CARD_SCENE: PackedScene = preload("res://Battle layer/cards.tscn")
+signal deal_pressed(bet: int)
 
+const CARD_SCENE: PackedScene = preload("res://Battle layer/cards.tscn")
+const BET_STEPS := [5, 10, 25]
+
+var bet := 0
+var max_bet := 0
+var bet_popup: PanelContainer
+var bet_slider: HSlider
+var bet_amount_label: Label
+var deal_button: Button
+var bet_pulse: Tween #to draw focus to the bet button
+
+@onready var wager: Control = $Root/Wager
+@onready var bet_button: Button = $Root/Wager/BetButton
 @onready var dealer_hand: HBoxContainer = $Root/DealerArea/DealerHand
 @onready var player_hand: HBoxContainer = $Root/PlayerArea/PlayerHand
 @onready var hit_button: Button = $Root/Buttons/HitButton
@@ -60,6 +73,7 @@ func _input(event: InputEvent) -> void:
 		return
 
 	if event.is_action_pressed("hit") and not hit_button.disabled:
+		get_viewport().set_input_as_handled() 
 		hit_pressed.emit()
 		if is_inside_tree():
 			get_viewport().set_input_as_handled()
@@ -104,10 +118,7 @@ func clear_hands() -> void:
 func show_result(text: String) -> void:
 	banner_label.text = text
 	next_round_button.show()
-	var banner: Control = $Root/Banner
-	banner.pivot_offset = banner.size / 2
-	banner.scale = Vector2(1.3, 1.3)
-	create_tween().tween_property(banner, "scale", Vector2.ONE, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	pop_banner()
 
 func set_buttons_enabled(enabled: bool) -> void:
 	hit_button.disabled = not enabled
@@ -214,3 +225,107 @@ func float_text(target: Control, text: String, color: Color) -> void:
 	t.tween_property(l, "position:y", l.position.y - 24, 0.6).set_ease(Tween.EASE_OUT)
 	t.tween_property(l, "modulate:a", 0.0, 0.4).set_delay(0.3)
 	t.chain().tween_callback(l.queue_free) #clean up after
+	
+func _on_money_changed(m: int) -> void:
+	money_label.text = "%d chips" % m
+
+func _exit_tree() -> void:
+	if RunState.money_changed.is_connected(_on_money_changed):
+		RunState.money_changed.disconnect(_on_money_changed)
+
+func _build_bet_popup() -> void:
+	bet_popup = PanelContainer.new()
+	var box := VBoxContainer.new()
+	bet_popup.add_child(box)
+
+	bet_amount_label = Label.new()
+	bet_amount_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(bet_amount_label)
+
+	bet_slider = HSlider.new()
+	bet_slider.min_value = 0
+	bet_slider.step = 1
+	bet_slider.custom_minimum_size = Vector2(320, 24)
+	bet_slider.value_changed.connect(_on_slider_changed)
+	box.add_child(bet_slider)
+
+	var steps_row := HBoxContainer.new()
+	steps_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	var reversed_steps := BET_STEPS.duplicate()
+	reversed_steps.reverse()
+	for s in reversed_steps:
+		steps_row.add_child(_step_button(-s))
+	for s in BET_STEPS:
+		steps_row.add_child(_step_button(s))
+	box.add_child(steps_row)
+
+	var bottom_row := HBoxContainer.new()
+	bottom_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	var cancel := Button.new()
+	cancel.text = "Cancel"
+	cancel.pressed.connect(func(): bet_popup.hide())
+	bottom_row.add_child(cancel)
+	deal_button = Button.new()
+	deal_button.text = "Deal"
+	deal_button.pressed.connect(func():
+		bet_popup.hide()
+		deal_pressed.emit(bet))
+	bottom_row.add_child(deal_button)
+	box.add_child(bottom_row)
+
+	$Root.add_child(bet_popup)
+	bet_popup.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	bet_popup.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	bet_popup.grow_vertical = Control.GROW_DIRECTION_BOTH
+	bet_popup.hide()
+
+func _step_button(amount: int) -> Button:
+	var b := Button.new()
+	b.text = "%+d" % amount
+	b.pressed.connect(func(): bet_slider.value += amount)
+	return b
+
+func _open_bet_popup() -> void:
+	bet_slider.max_value = max_bet
+	bet_slider.set_value_no_signal(bet)
+	_refresh_bet_ui()
+	bet_popup.show()
+
+func _on_slider_changed(v: float) -> void:
+	bet = int(v)
+	_refresh_bet_ui()
+
+func _refresh_bet_ui() -> void:
+	bet_amount_label.text = "Bet: %d / %d chips" % [bet, max_bet]
+	bet_button.text = "Bet %d" % bet
+	deal_button.disabled = bet < 1 and max_bet >= 1
+
+func show_betting(money: int) -> void:
+	max_bet = money
+	bet = mini(bet, money)
+	_refresh_bet_ui()
+	wager.show()
+	banner_label.text = "PLACE YOUR BET"
+	pop_banner()
+	bet_button.pivot_offset = bet_button.size / 2
+	if bet_pulse:
+		bet_pulse.kill()
+	bet_pulse = create_tween().set_loops() #pulse till they bet so its obvious what to click
+	bet_pulse.tween_property(bet_button, "scale", Vector2(1.1, 1.1), 0.4).set_trans(Tween.TRANS_SINE)
+	bet_pulse.tween_property(bet_button, "scale", Vector2.ONE, 0.4).set_trans(Tween.TRANS_SINE)
+	bet_button.grab_focus() #so space/controller works right away
+
+func hide_betting() -> void:
+	wager.hide()
+	bet_popup.hide()
+	if bet_pulse:
+		bet_pulse.kill()
+	bet_button.scale = Vector2.ONE
+	banner_label.text = "YOUR TURN"
+	pop_banner()
+
+func pop_banner() -> void:
+	var banner: Control = $Root/Banner
+	banner.pivot_offset = banner.size / 2
+	banner.scale = Vector2(1.3, 1.3)
+	create_tween().tween_property(banner, "scale", Vector2.ONE, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
