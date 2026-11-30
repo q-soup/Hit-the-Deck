@@ -2,20 +2,26 @@ extends Node
 
 const BATTLE_SCENE: PackedScene = preload("res://Battle layer/battle_controller.tscn")
 const SHOP_SCENE: PackedScene = preload("res://Slot Machine/SlotShop.tscn")
-
+#const BARTENDER_SCENE: PackedScene = preload("res://interactables/bartender_scene.tscn") #unused for rn
 @onready var world = $Floor1Casino
 @onready var battle_layer = $BattleLayer
 @onready var inventory_panel: PanelContainer = $BattleLayer/InventoryPanel
 @onready var inventory_items: Label = $BattleLayer/InventoryPanel/Items
+@onready var money_label: Label = $MoneyCounter/MoneyLabel
+@onready var money_counter: CanvasLayer = $MoneyCounter
 
 var battle = null
 var current_boss = null
 var shop = null
+var bartender = null
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	world.process_mode = Node.PROCESS_MODE_PAUSABLE
-
+	
+	RunState.money_changed.connect(_on_money_changed)
+	money_label.text = str(RunState.money)
+	
 	for boss in get_tree().get_nodes_in_group("boss"):
 		boss.battle_requested.connect(start_battle)
 		
@@ -25,10 +31,14 @@ func _ready() -> void:
 	for machine in get_tree().get_nodes_in_group("shop"):
 		machine.shop_requested.connect(open_shop)
 		
+func _on_money_changed(amount: int):
+	money_label.text = str(amount)
+	
 func start_battle(boss) -> void:
 	if battle != null:
 		return
 	current_boss = boss
+	money_counter.visible = false
 	world.process_mode = Node.PROCESS_MODE_DISABLED
 	battle = BATTLE_SCENE.instantiate()
 	battle.dealer = boss.get("dealer") #fodder doesnt have one so this is just null for them
@@ -41,6 +51,7 @@ func start_battle(boss) -> void:
 func _on_battle_finished(won: bool) -> void:
 	var enemy = current_boss
 	battle.queue_free()
+	money_counter.visible = true
 	battle = null
 	world.process_mode = Node.PROCESS_MODE_PAUSABLE
 	current_boss = null
@@ -59,10 +70,26 @@ func _on_battle_finished(won: bool) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and event.keycode == KEY_F1:
 		RunState.earn_money(100)   # TEMP: testing only
+		#unusued for right now
+"""func open_bartender():
+	if bartender != null or shop != null or battle != null:
+		return
+	money_counter.visible = false
+	world.process_mode = Node.PROCESS_MODE_DISABLED
+	bartender = BARTENDER_SCENE.instantiate()
+	battle_layer.add_child(bartender)
+	bartender.closed.connect(close_bartender)
 
+func close_bartender() -> void:
+	if is_instance_valid(bartender):
+		bartender.queue_free()
+	money_counter.visible = true
+	bartender = null
+	world.set_deferred("process_mode", Node.PROCESS_MODE_PAUSABLE)"""
 func open_shop() -> void:
 	if shop != null or battle != null:
 		return
+	money_counter.visible = false
 	world.process_mode = Node.PROCESS_MODE_DISABLED #freeze the floor while shopping
 	shop = SHOP_SCENE.instantiate()
 	battle_layer.add_child(shop) #battle layer is on screen + always runs
@@ -70,6 +97,7 @@ func open_shop() -> void:
 
 func close_shop() -> void:
 	shop.queue_free()
+	money_counter.visible = true
 	shop = null
 	world.set_deferred("process_mode", Node.PROCESS_MODE_PAUSABLE) #deferred so leaving doesnt instantly reopen it like that glitch we had with the battle
 	

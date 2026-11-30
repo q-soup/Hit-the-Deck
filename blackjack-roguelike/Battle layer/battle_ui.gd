@@ -66,10 +66,7 @@ func _ready() -> void:
 	player_portrait.sprite_frames = build_frames(PLAYER_SHEET)
 	player_portrait.play("idle")
 	player_portrait.animation_finished.connect(func(): player_portrait.play("idle"))
-	bet_button.pressed.connect(_open_bet_popup)
-	_build_bet_popup()
-	RunState.money_changed.connect(_on_money_changed)
-	wager.hide()
+	
 
 func _input(event: InputEvent) -> void:
 	if get_tree().paused or not visible:
@@ -78,12 +75,16 @@ func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("hit") and not hit_button.disabled:
 		get_viewport().set_input_as_handled() 
 		hit_pressed.emit()
+		if is_inside_tree():
+			get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("stand") and not stand_button.disabled:
-		get_viewport().set_input_as_handled()
 		stand_pressed.emit()
+		if is_inside_tree():
+			get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("continue") and next_round_button.visible:
-		get_viewport().set_input_as_handled()
 		next_round_pressed.emit()
+		if is_inside_tree():
+			get_viewport().set_input_as_handled()
 
 
 func add_card(to_dealer: bool, text: String, face_down := false, anim := "", delay := 0.0) -> void:
@@ -192,6 +193,7 @@ func set_dealer_items(ids: Array) -> void:
 		c.queue_free()
 	var title := Label.new()
 	title.text = "Dealer's items"
+	title.add_theme_font_size_override("font_size", 26)
 	dealer_items_box.add_child(title)
 	if ids.is_empty():
 		var none := Label.new()
@@ -201,7 +203,7 @@ func set_dealer_items(ids: Array) -> void:
 	for id in ids:
 		var item: Dictionary = UpgradeDB.ITEMS[id]
 		var row := Label.new()
-		row.text = "[%s] %s: %s" % [UpgradeDB.QUALITY_NAME[item.quality], item.name, item.desc]
+		row.text = "[%s] %s:\n%s" % [UpgradeDB.QUALITY_NAME[item.quality], item.name, item.desc]
 		dealer_items_box.add_child(row)
 
 var home := {} 

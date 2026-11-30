@@ -37,7 +37,7 @@ func set_paused(paused: bool):
 
 var max_hp = START_HP
 var hp = START_HP
-var money: int = 0
+var money: int = 500 #used for demo purposes
 var deck: Array = [] #will change once someone finishes the card resource
 var beaten_bosses: Array[String] = []
 var flags: Array[String] = []
@@ -45,7 +45,7 @@ var flags: Array[String] = []
 func reset_run():
 	max_hp = START_HP
 	hp = max_hp
-	money = 100
+	money = 500 #for demo purposes
 	inventory.clear()
 	_recalc()
 	deck.clear()

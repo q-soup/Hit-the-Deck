@@ -1,12 +1,12 @@
 [gd_scene format=3 uid="uid://s4emaes1ydvy"]
 
-[ext_resource type="Script" uid="uid://b78q3h2fsfohp" path="res://interactables/bartender_scene.gd" id="1_3v6h0"]
+[ext_resource type="Script" uid="uid://bhqjb33ol4s8k" path="res://autoload/modifiers.gd" id="1_73k33"]
 [ext_resource type="Texture2D" uid="uid://bw613d6y0tbuu" path="res://art/tilsets/casino/2D_TopDown_Tileset_Casino_1024x512.png" id="1_t5sm5"]
 [ext_resource type="Texture2D" uid="uid://bxglrb76llnre" path="res://art/drinks/Screenshot_2026-11-27_at_3.30.31_PM-removebg-preview.png" id="2_3v6h0"]
 [ext_resource type="Texture2D" uid="uid://clnnot3lk6pls" path="res://art/drinks/Basic Pack.png" id="3_gnebd"]
-[ext_resource type="Texture2D" uid="uid://c4tls1qv5dilk" path="res://art/drinks/cocktails1/Single PNG/cocktail_3.png" id="4_73k33"]
-[ext_resource type="Texture2D" uid="uid://bf1x4t2inablx" path="res://art/drinks/cocktails1/Single PNG/cocktail_2.png" id="5_mewk3"]
-[ext_resource type="Texture2D" uid="uid://dwn0sxei5tu67" path="res://art/drinks/cocktails1/Single PNG/cocktail_1.png" id="6_bx0vv"]
+[ext_resource type="Texture2D" uid="uid://bilpwgkifbsrs" path="res://art/ui/chip_icon.tres" id="7_3v6h0"]
+[ext_resource type="Texture2D" uid="uid://dn7jgxak5rcd3" path="res://art/drinks/Cocktail_Bar_Free_Pixel_Icon_Pack_8_EXACT/0006.png" id="8_73k33"]
+[ext_resource type="Texture2D" uid="uid://p5r7bl0isqdq" path="res://art/drinks/Cocktail_Bar_Free_Pixel_Icon_Pack_8_EXACT/0007.png" id="9_mewk3"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_d235m"]
 
@@ -37,8 +37,23 @@ content_margin_bottom = 7.0
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_hmdlj"]
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_sc8wt"]
+content_margin_left = 6.0
+content_margin_right = 6.0
+content_margin_bottom = 6.0
+bg_color = Color(1, 0.9647059, 0.8784314, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.101960786, 0.15686275, 0.34509805, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
 [node name="bartender_scene" type="CanvasLayer" unique_id=780137211]
-script = ExtResource("1_3v6h0")
+script = ExtResource("1_73k33")
 
 [node name="ColorRect" type="ColorRect" parent="." unique_id=402239734]
 offset_right = 652.0
@@ -136,7 +151,7 @@ texture = ExtResource("3_gnebd")
 region_enabled = true
 region_rect = Rect2(0, 0, 96, 15.733188)
 
-[node name="Button" type="Button" parent="." unique_id=693804717]
+[node name="DrinkButton1" type="Button" parent="." unique_id=693804717]
 offset_left = 153.00002
 offset_top = 253.0
 offset_right = 185.00002
@@ -147,9 +162,8 @@ theme_override_styles/pressed = SubResource("StyleBoxEmpty_mewk3")
 theme_override_styles/hover = SubResource("StyleBoxEmpty_bx0vv")
 theme_override_styles/disabled = SubResource("StyleBoxEmpty_fanmo")
 theme_override_styles/focus = SubResource("StyleBoxEmpty_7x3xe")
-icon = ExtResource("4_73k33")
 
-[node name="Button2" type="Button" parent="." unique_id=595674711]
+[node name="DrinkButton2" type="Button" parent="." unique_id=595674711]
 offset_left = 268.00003
 offset_top = 271.00003
 offset_right = 300.00003
@@ -160,9 +174,8 @@ theme_override_styles/pressed = SubResource("StyleBoxEmpty_73k33")
 theme_override_styles/hover = SubResource("StyleBoxEmpty_gnebd")
 theme_override_styles/disabled = SubResource("StyleBoxEmpty_3v6h0")
 theme_override_styles/focus = SubResource("StyleBoxEmpty_t5sm5")
-icon = ExtResource("5_mewk3")
 
-[node name="Button3" type="Button" parent="." unique_id=905136836]
+[node name="DrinkButton3" type="Button" parent="." unique_id=905136836]
 offset_left = 377.00003
 offset_top = 252.0
 offset_right = 409.00003
@@ -173,7 +186,6 @@ theme_override_styles/pressed = SubResource("StyleBoxEmpty_fb48h")
 theme_override_styles/hover = SubResource("StyleBoxEmpty_gs47y")
 theme_override_styles/disabled = SubResource("StyleBoxEmpty_l0n0n")
 theme_override_styles/focus = SubResource("StyleBoxEmpty_hmdlj")
-icon = ExtResource("6_bx0vv")
 
 [node name="Sprite2D3" type="Sprite2D" parent="." unique_id=176944661]
 position = Vector2(41, 247)
@@ -191,27 +203,23 @@ texture = ExtResource("3_gnebd")
 region_enabled = true
 region_rect = Rect2(80.0708, 80.466934, 15.929199, 15.533066)
 
-[node name="Label" type="Label" parent="." unique_id=556350339]
+[node name="DrinkLabel2" type="Label" parent="." unique_id=556350339]
 offset_left = 278.0
 offset_top = 250.0
 offset_right = 330.0
 offset_bottom = 264.0
-text = "Mai Tai"
 
-[node name="Label2" type="Label" parent="." unique_id=1584899034]
+[node name="DrinkLabel1" type="Label" parent="." unique_id=1584899034]
 offset_left = 161.0
 offset_top = 234.0
 offset_right = 243.0
 offset_bottom = 248.0
-text = "Blue Hawaii"
 
-[node name="Label3" type="Label" parent="." unique_id=1943562803]
-offset_left = 386.0
-offset_top = 216.0
-offset_right = 455.0
-offset_bottom = 247.0
-text = "Galaxy 
-Cocktail"
+[node name="DrinkLabel3" type="Label" parent="." unique_id=1943562803]
+offset_left = 364.0
+offset_top = 231.0
+offset_right = 433.0
+offset_bottom = 262.0
 
 [node name="Button4" type="Button" parent="." unique_id=1434845069]
 offset_left = 575.0
@@ -219,5 +227,64 @@ offset_top = 6.0
 offset_right = 637.0
 offset_bottom = 36.0
 text = "Back"
+
+[node name="Sprite2D5" type="Sprite2D" parent="." unique_id=1755622105]
+position = Vector2(141.99998, 138.99998)
+scale = Vector2(1.1875, 1.21875)
+texture = ExtResource("8_73k33")
+
+[node name="Sprite2D17" type="Sprite2D" parent="." unique_id=1321191105]
+position = Vector2(168.99998, 139)
+scale = Vector2(1.15625, 1.21875)
+texture = ExtResource("9_mewk3")
+
+[node name="PriceLabel1" type="Label" parent="." unique_id=1058410635]
+offset_left = 159.0
+offset_top = 339.0
+offset_right = 199.0
+offset_bottom = 353.0
+
+[node name="PriceLabel2" type="Label" parent="." unique_id=590643500]
+offset_left = 307.0
+offset_top = 342.0
+offset_right = 347.0
+offset_bottom = 356.0
+
+[node name="PriceLabel3" type="Label" parent="." unique_id=1761822500]
+offset_left = 422.0
+offset_top = 334.0
+offset_right = 462.0
+offset_bottom = 349.0
+
+[node name="MoneyLabel" type="Label" parent="." unique_id=6777286]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 42.0
+offset_top = -33.0
+offset_right = 115.0
+offset_bottom = -2.0
+grow_vertical = 0
+
+[node name="TextureRect" type="TextureRect" parent="." unique_id=1729742438]
+offset_left = 14.0
+offset_top = 324.0
+offset_right = 36.0
+offset_bottom = 345.0
+texture = ExtResource("7_3v6h0")
+expand_mode = 1
+
+[node name="SpeechBubble" type="PanelContainer" parent="." unique_id=343492001]
+offset_left = 318.0
+offset_top = 68.0
+offset_right = 470.0
+offset_bottom = 90.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_sc8wt")
+
+[node name="Text" type="Label" parent="SpeechBubble" unique_id=573457176]
+custom_minimum_size = Vector2(140, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.101960786, 0.15686275, 0.34509805, 1)
+autowrap_mode = 2
 
 [connection signal="pressed" from="Button4" to="." method="_on_back_pressed"]

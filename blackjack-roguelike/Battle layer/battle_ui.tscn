@@ -639,7 +639,8 @@ offset_bottom = 330.0
 
 [node name="DealerItems" type="VBoxContainer" parent="Root" unique_id=708606226]
 layout_mode = 0
-offset_left = 527.0
-offset_top = 105.0
-offset_right = 630.0
-offset_bottom = 145.0
+offset_left = 490.0
+offset_top = 113.00001
+offset_right = 611.25
+offset_bottom = 153.0
+scale = Vector2(0.6, 0.6)
