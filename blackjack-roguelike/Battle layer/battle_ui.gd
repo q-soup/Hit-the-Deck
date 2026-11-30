@@ -59,6 +59,9 @@ func _ready() -> void:
 	hit_button.pressed.connect(func(): hit_pressed.emit())
 	stand_button.pressed.connect(func(): stand_pressed.emit())
 	next_round_button.pressed.connect(func(): next_round_pressed.emit())
+	bet_button.pressed.connect(_open_bet_popup)
+	RunState.money_changed.connect(_on_money_changed)
+	_build_bet_popup() #has to exist before show_betting runs
 	banner_label.text = "YOUR TURN"
 	money_label.text = "%d chips" % RunState.money
 	next_round_button.hide()
@@ -66,25 +69,22 @@ func _ready() -> void:
 	player_portrait.sprite_frames = build_frames(PLAYER_SHEET)
 	player_portrait.play("idle")
 	player_portrait.animation_finished.connect(func(): player_portrait.play("idle"))
-	
 
 func _input(event: InputEvent) -> void:
 	if get_tree().paused or not visible:
 		return
-
 	if event.is_action_pressed("hit") and not hit_button.disabled:
-		get_viewport().set_input_as_handled() 
+		get_viewport().set_input_as_handled() #do this first, the scene can change after the emit
 		hit_pressed.emit()
-		if is_inside_tree():
-			get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("stand") and not stand_button.disabled:
+		get_viewport().set_input_as_handled()
 		stand_pressed.emit()
-		if is_inside_tree():
-			get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("continue") and next_round_button.visible:
+		get_viewport().set_input_as_handled()
 		next_round_pressed.emit()
-		if is_inside_tree():
-			get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("continue") and wager.visible and not bet_popup.visible:
+		get_viewport().set_input_as_handled()
+		_open_bet_popup()
 
 
 func add_card(to_dealer: bool, text: String, face_down := false, anim := "", delay := 0.0) -> void:
