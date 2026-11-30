@@ -99,8 +99,12 @@ func calc_stats(ids: Array) -> Dictionary:
 	var stats := BASE_STATS.duplicate()
 	var boost := 0.0
 	for id in ids:
-		boost += ITEMS[id].effects.get("drink_boost", 0.0)
+		if not ITEMS.has(id):
+			continue
+		boost += ITEMS[id].get("effects", {}).get("drink_boost", 0.0)
 	for id in ids:
+		if not ITEMS.has(id):
+			continue
 		var item: Dictionary = ITEMS[id]
 		var scale := (1.0 + boost) if item.kind == "drink" else 1.0
 		for key in item.effects:

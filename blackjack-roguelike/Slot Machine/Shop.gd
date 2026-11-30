@@ -21,7 +21,6 @@ var sold: Array[bool] = []
 
 func _ready() -> void:
 	reroll_button.text = str(reroll_cost)
-	#RunState.earn_money(500) #uncomment to test since we can;t earn money yet
 	for i in slots.size():
 		var buy: Button = slots[i].get_node("Buy")
 		buy.pressed.connect(_on_item_pressed.bind(i))

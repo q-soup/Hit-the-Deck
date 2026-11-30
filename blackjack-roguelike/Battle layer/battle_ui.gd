@@ -60,13 +60,16 @@ func _input(event: InputEvent) -> void:
 
 	if event.is_action_pressed("hit") and not hit_button.disabled:
 		hit_pressed.emit()
-		get_viewport().set_input_as_handled()
+		if is_inside_tree():
+			get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("stand") and not stand_button.disabled:
 		stand_pressed.emit()
-		get_viewport().set_input_as_handled()
+		if is_inside_tree():
+			get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("continue") and next_round_button.visible:
 		next_round_pressed.emit()
-		get_viewport().set_input_as_handled()
+		if is_inside_tree():
+			get_viewport().set_input_as_handled()
 
 
 func add_card(to_dealer: bool, text: String, face_down := false, anim := "", delay := 0.0) -> void:
@@ -178,6 +181,7 @@ func set_dealer_items(ids: Array) -> void:
 		c.queue_free()
 	var title := Label.new()
 	title.text = "Dealer's items"
+	title.add_theme_font_size_override("font_size", 26)
 	dealer_items_box.add_child(title)
 	if ids.is_empty():
 		var none := Label.new()
@@ -187,7 +191,7 @@ func set_dealer_items(ids: Array) -> void:
 	for id in ids:
 		var item: Dictionary = UpgradeDB.ITEMS[id]
 		var row := Label.new()
-		row.text = "[%s] %s: %s" % [UpgradeDB.QUALITY_NAME[item.quality], item.name, item.desc]
+		row.text = "[%s] %s:\n%s" % [UpgradeDB.QUALITY_NAME[item.quality], item.name, item.desc]
 		dealer_items_box.add_child(row)
 
 var home := {} 

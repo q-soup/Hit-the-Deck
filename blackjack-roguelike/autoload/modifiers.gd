@@ -1,6 +1,25 @@
 extends Node
 class_name Modifiers
 
+signal drink_purchased(drink_id: String, cost: int)
+@onready var money_label: Label = $MoneyLabel
+@onready var slots: Array[Button] = [
+	$DrinkButton1,
+	$DrinkButton2,
+	$DrinkButton3,
+]
+
+@onready var name_labels: Array[Label] = [
+	$DrinkLabel1,
+	$DrinkLabel2,
+	$DrinkLabel3,
+]
+
+@onready var price_labels: Array[Label] = [
+	$PriceLabel1,
+	$PriceLabel2,
+	$PriceLabel3,
+]
 # ========================
 # RARITY
 # ========================
@@ -71,6 +90,7 @@ const DRINKS := {
 			"kind": "drink",
 			"rarity": 1,
 			"drunk_points": 3,
+			"icon": "res://art/drinks/mimosa.png",
 			"effect": {
 				"heal_win_percent": 0.03,
 				"heal_loss_percent": 0.005,
@@ -81,7 +101,8 @@ const DRINKS := {
 			"name": "Dockside Cider",
 			"kind": "drink",
 			"rarity": 1,
-			"drunk_points": 2, 
+			"drunk_points": 2,
+			"icon": "res://art/drinks/Screenshot_2026-11-29_at_3.42.15_PM-removebg-preview.png",
 			"effect": {
 				"chips_mult": 0.05,
 			}, 
@@ -92,6 +113,7 @@ const DRINKS := {
 			"kind": "drink",
 			"rarity": 1,
 			"drunk_points": 2, 
+			"icon": "res://art/drinks/cocktails1/Single PNG/cocktail_3.png",
 			"effect": {
 				"stat_bonus": 0.02,
 			}, 
@@ -102,6 +124,8 @@ const DRINKS := {
 			"kind": "drink",
 			"rarity": 1,
 			"drunk_points": 2, 
+			"icon": "res://art/drinks/Basic Pack.png",
+			"region": Rect2(80.7, 0.0, 15.335, 15.985),
 			"effect": {
 				"damage_mult": 0.05,
 			}, 
@@ -112,6 +136,7 @@ const DRINKS := {
 			"kind": "drink",
 			"rarity": 1,
 			"drunk_points": 2, 
+			"icon": "res://art/drinks/cocktails1/Single PNG/cocktail_1.png",
 			"effect": {
 				"thorns": 0.03,
 			}, 
@@ -122,6 +147,7 @@ const DRINKS := {
 			"kind": "drink",
 			"rarity": 1,
 			"drunk_points": 2, 
+			"icon": "res://art/drinks/Screenshot_2026-11-29_at_3.40.32_PM-removebg-preview.png",
 			"effect": {
 				"refund_loss": 0.05,
 			}, 
@@ -132,8 +158,9 @@ const DRINKS := {
 			"kind": "drink",
 			"rarity": 1,
 			"drunk_points": 2, 
+			"icon": "res://art/drinks/Cocktail_Bar_Free_Pixel_Icon_Pack_8_EXACT/0005.png",
 			"effect": {
-				"chip_win_bonus": 0.10,
+				"chips_win_bonus": 0.10,
 			}, 
 			"desc": "Gain 10% more chips on wins.",
 		},
@@ -142,6 +169,8 @@ const DRINKS := {
 			"kind": "drink",
 			"rarity": 1,
 			"drunk_points": 2, 
+			"region": Rect2(64.417, 0.0, 15.335, 15.985),
+			"icon": "res://art/drinks/Basic Pack.png",
 			"effect": {
 				"heal_on_win": 3,
 				"push_heal": 2,
@@ -153,6 +182,7 @@ const DRINKS := {
 			"kind": "drink",
 			"rarity": 1,
 			"drunk_points": 2, 
+			"icon": "res://art/drinks/cocktails1/Single PNG/cocktail_2.png",
 			"effect": {
 				"chips_win_bonus": 0.10,
 			}, 
@@ -164,10 +194,11 @@ const DRINKS := {
 	# ========================
 
 		"shipmate_sangria": {
-			"name": "",
+			"name": "Shipmate Sangria",
 			"kind": "drink",
 			"rarity": 2,
 			"drunk_points": 3, 
+			"icon": "res://art/drinks/Screenshot_2026-11-29_at_3.30.59_PM-removebg-preview.png",
 			"effect": {
 				"drink_boost": 0.07,
 			}, 
@@ -183,6 +214,7 @@ const DRINKS := {
 			"kind": "drink",
 			"rarity": 3,
 			"drunk_points": 0, 
+			"icon": "res://art/drinks/Cocktail_Bar_Free_Pixel_Icon_Pack_8_EXACT/0004.png",
 			"effect": {
 				"armor": 1,
 				"drunk_immunity": true,
@@ -195,9 +227,10 @@ const DRINKS := {
 			"kind": "drink",
 			"rarity": 3,
 			"drunk_points": 1, 
+			"icon": "res://art/drinks/Cocktail_Bar_Free_Pixel_Icon_Pack_8_EXACT/0004.png",
 			"effect": {
 				"drunk_bonus": 0.50,
-				"wasted_np_force_hit": true,
+				"wasted_no_force_hit": true,
 			}, 
 			"desc": "Make drunk level bonuses 50% stronger and being wasted no longer forces you to hit. ",
 		},
@@ -206,6 +239,7 @@ const DRINKS := {
 			"kind": "drink",
 			"rarity": 3,
 			"drunk_points": 5, 
+			"icon": "res://art/drinks/Cocktail_Bar_Free_Pixel_Icon_Pack_8_EXACT/0008.png",
 			"effect": {
 				"damage_flat": 2,
 				"max_hp": 10,
@@ -275,7 +309,140 @@ static func roll_items(count: int) -> Array[String]:
 
 	return result
 
+static func roll_unique_items(count: int) -> Array[String]:
+	var chosen: Array[String] = []
+	var max_attempts := 50
+	var attempts := 0
 
+	while chosen.size() < count and attempts < max_attempts:
+		attempts += 1
+		var id := roll_item()
+		if id != "" and not chosen.has(id):
+			chosen.append(id)
+
+	if chosen.size() < count:
+		for id in DRINKS:
+			if chosen.size() >= count:
+				break
+			if not chosen.has(id):
+				chosen.append(id)
+
+	return chosen
+
+# ========================
+# UI LOGIC
+# ========================
+
+static var offered_ids: Array[String] = []
+static var purchased_drinks: Array[String] = []
+static var max_drinks: int = 1
+static var has_rolled: bool = false
+static var sold_slots: Array[bool] = [false, false, false]
+
+func _ready() -> void:
+	var mc := get_tree().current_scene.get_node_or_null("MoneyCounter")
+	if mc:
+		mc.visible = false
+	for i in range(slots.size()):
+		slots[i].expand_icon = true
+		slots[i].icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		slots[i].pressed.connect(_on_slot_pressed.bind(i))
+		
+	RunState.money_changed.connect(_on_money_changed)
+	money_label.text = str(RunState.money)
+	if not has_rolled:
+		roll_new_drinks()
+	else:
+		refresh_ui()
+func _exit_tree() -> void:
+	var mc := get_tree().current_scene.get_node_or_null("MoneyCounter")
+	if mc:
+		mc.visible = true
+		
+func _on_money_changed(amount: int):
+	money_label.text = str(amount)
+	refresh_ui()
+	
+static func reset_shop():
+	has_rolled = false
+	offered_ids.clear()
+	purchased_drinks.clear()
+	sold_slots = [false, false, false]
+	max_drinks = 1
+	
+func roll_new_drinks() -> void:
+	offered_ids = roll_unique_items(3)
+	purchased_drinks.clear()
+	sold_slots = [false, false, false]
+	max_drinks = 1
+	has_rolled = true
+	refresh_ui()
+	
+func refresh_ui():
+	var limit_reached := purchased_drinks.size() >= max_drinks
+
+	for i in range(slots.size()):
+		var slot := slots[i]
+		var drink_id := offered_ids[i]
+		var data: Dictionary = DRINKS[drink_id]
+		var cost := price_of(drink_id)
+
+		name_labels[i].text = data["name"]
+		
+		if sold_slots[i]:
+			price_labels[i].text = "Sold"
+			slot.disabled = true
+		else:
+			price_labels[i].text = "%d Chips" % price_of(drink_id)
+			slot.disabled = limit_reached or not RunState.can_afford(cost)
+			
+		var rarity_label: String = RARITY_NAME.get(data.get("rarity", 1), "Common")
+		var drunk_pts: int = data.get("drunk_points", 0)
+		slot.tooltip_text = "%s (%s)\n%s\nDrunk Points: +%d" % [
+			data["name"],
+			rarity_label,
+			data["desc"],
+			drunk_pts
+		]
+
+		var icon_path: String = data.get("icon", "")
+		if icon_path != "" and ResourceLoader.exists(icon_path):
+			var base_tex: Texture2D = load(icon_path)
+			if data.has("region"):
+				var atlas := AtlasTexture.new()
+				atlas.atlas = base_tex
+				atlas.region = data["region"]
+				slot.icon = atlas
+			else:
+				slot.icon = base_tex
+				
+func _on_slot_pressed(slot_index: int) -> void:
+	if purchased_drinks.size() >= max_drinks:
+		return
+	
+	var chosen_drink_id := offered_ids[slot_index]
+	print("Player picked: ", chosen_drink_id)
+	var cost := price_of(chosen_drink_id)
+
+	if not RunState.spend_money(cost):
+		return
+		
+	RunState.add_item(chosen_drink_id)
+	# Disable the button and update label so it can't be bought twice
+	purchased_drinks.append(chosen_drink_id)
+	sold_slots[slot_index] = true
+
+	var extra_slots: int = DRINKS[chosen_drink_id].get("effect", {}).get("drink_slots", 0)
+	max_drinks += extra_slots
+	
+	refresh_ui()
+	
+	# Tell your main game / player script to deduct gold & add the drink
+	drink_purchased.emit(chosen_drink_id, cost)
+	# Add chosen_drink_id to player inventory here
+	RunState.add_item(chosen_drink_id)
+func _on_back_pressed() -> void:
+	queue_free()
 # ========================
 # STAT CALCULATION
 # ========================
@@ -324,3 +491,5 @@ static func calc_stats(inventory: Array[String]) -> Dictionary:
 	result["drink_slots"] = roundi(result["drink_slots"])
 
 	return result
+	
+	
