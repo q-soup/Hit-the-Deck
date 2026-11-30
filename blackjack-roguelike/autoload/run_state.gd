@@ -45,7 +45,7 @@ var flags: Array[String] = []
 func reset_run():
 	max_hp = START_HP
 	hp = max_hp
-	money = 0
+	money = 100
 	inventory.clear()
 	_recalc()
 	deck.clear()
