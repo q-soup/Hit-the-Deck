@@ -16,6 +16,7 @@ var dealer: DealerData
 @export var boss_portrait: Texture2D
 @export var boss_name := "Boss"
 var boss_hp: int
+var current_bet := 0
 
 func _ready() -> void:
 	start_battle()
@@ -31,14 +32,15 @@ func start_battle() -> void:
 	battle_ui.hit_pressed.connect(_on_hit_pressed)
 	battle_ui.stand_pressed.connect(_on_stand_pressed)
 	battle_ui.next_round_pressed.connect(_on_next_round_pressed)
+	battle_ui.deal_pressed.connect(_on_deal_pressed)
 	game.round_ended.connect(_on_round_ended)
 	battle_ui.set_portrait(boss_portrait)
 	battle_ui.set_boss_info(boss_name, boss_max_hp, boss_damage)
 	
+	
 	boss_hp = boss_max_hp
 	
-	game.start_round()
-	refresh_ui()
+	begin_betting()
 
 func _on_hit_pressed() -> void:
 	game.hit()
@@ -52,15 +54,34 @@ func _on_next_round_pressed() -> void:
 	if boss_hp == 0 or RunState.hp == 0:
 		finished.emit(boss_hp == 0)
 		return
-	battle_ui.reset_for_new_round()
+	begin_betting()
+
+func begin_betting() -> void:
 	shown_player = 0
 	shown_dealer = 0
 	hole_revealed = false
+	battle_ui.reset_for_new_round()
+	battle_ui.clear_hands()
+	battle_ui.set_buttons_enabled(false)
+	battle_ui.set_totals(0, 0)
+	battle_ui.set_hp(RunState.hp, boss_hp)
+	battle_ui.show_betting(RunState.money)
+
+func _on_deal_pressed(bet: int) -> void:
+	current_bet = mini(bet, RunState.money)
+	RunState.spend_money(current_bet)   # held until the hand resolves
+	battle_ui.hide_betting()
+	battle_ui.set_buttons_enabled(true)
 	game.start_round()
 	refresh_ui()
 
 func _on_round_ended(result: String, message: String) -> void:
 	var s: Dictionary = RunState.stats
+	match result:
+		"win":
+			RunState.earn_money(current_bet + roundi(current_bet * s.chips_mult))
+		"push":
+			RunState.earn_money(current_bet)
 	if result == "win":
 		var dmg := roundi((player_damage + s.damage_flat) * s.damage_mult)
 		if dealer != null:
