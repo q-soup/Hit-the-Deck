@@ -6,9 +6,28 @@ const QUALITY_COLOR := {1: Color("c0cbdc"), 2: Color("63c74d"), 3: Color("0099db
 const PRICE_BY_QUALITY := {1: 5, 2: 10, 3: 20, 4: 40}
 
 const BASE_STATS := {
-	"damage_mult": 1.0, "damage_flat": 0, "chips_mult": 1.0,
-	"armor": 0, "max_hp": 0, "heal_on_win": 0, "thorns": 0.0,
-	"dealer_stand": 17, "target": 21, "drink_slots": 1,
+	"damage_mult": 1.0,
+	"damage_flat": 0,
+	"chips_mult": 1.0,
+	"chips_win_bonus": 0.0,
+	"armor": 0,
+	"max_hp": 0,
+	"heal_on_win": 0,
+	"heal_on_loss": 0,
+	"heal_win_percent": 0.0,
+	"heal_loss_percent": 0.0,
+	"push_heal": 0,
+	"thorns": 0.0,
+	"refund_loss": 0.0,
+	"dealer_stand": 17,
+	"target": 21,
+	"drink_slots": 1,
+	"drink_boost": 0.0,
+	"stat_bonus": 0.0,
+	"drunk_bonus": 0.0,
+	"wasted_no_force_hit": false,
+	"drunk_immunity": false,
+	"curse_immunity_floor": false,
 }
 
 const ITEMS := {
@@ -34,20 +53,169 @@ const ITEMS := {
 		"effects": {"armor": 4, "max_hp": 30}, "desc": "Takes 4 less damage, +30 max HP"},
 	"kraken_tooth": {"name": "Kraken Tooth", "kind": "dealer", "quality": 4,
 		"effects": {"damage_flat": 10, "thorns": 0.15}, "desc": "Hits 10 harder, reflects 15%"},
+		"sunrise_mimosa": {
+			"name": "Sunrise Mimosa",
+			"kind": "drink",
+			"rarity": 1,
+			"drunk_points": 3,
+			"icon": "res://art/drinks/mimosa.png",
+			"effects": {
+				"heal_win_percent": 0.03,
+				"heal_loss_percent": 0.005,
+			},
+			"desc" : "Heals 3% of your health on wins and 0.5% on losses",
+		},
+		"dockside_cider": {
+			"name": "Dockside Cider",
+			"kind": "drink",
+			"rarity": 1,
+			"drunk_points": 2,
+			"icon": "res://art/drinks/Screenshot_2026-11-29_at_3.42.15_PM-removebg-preview.png",
+			"effects": {
+				"chips_mult": 0.05,
+			}, 
+			"desc": "Gain 5% more chips from wins.",
+		},
+		"sea_water": {
+			"name": "Sea Water",
+			"kind": "drink",
+			"rarity": 1,
+			"drunk_points": 2, 
+			"icon": "res://art/drinks/cocktails1/Single PNG/cocktail_3.png",
+			"effects": {
+				"stat_bonus": 0.02,
+			}, 
+			"desc": "Increase all stats by 2%.",
+		},
+		"starboard_ipa": {
+			"name": "Starboard IPA",
+			"kind": "drink",
+			"rarity": 1,
+			"drunk_points": 2, 
+			"icon": "res://art/drinks/Basic Pack.png",
+			"region": Rect2(80.7, 0.0, 15.335, 15.985),
+			"effects": {
+				"damage_mult": 0.05,
+			}, 
+			"desc": "Deal 5% more damage.",
+		},
+		"sea_snake": {
+			"name": "Sea Snake",
+			"kind": "drink",
+			"rarity": 1,
+			"drunk_points": 2, 
+			"icon": "res://art/drinks/cocktails1/Single PNG/cocktail_1.png",
+			"effects": {
+				"thorns": 0.03,
+			}, 
+			"desc": "Reflects 3% of damage taken back to the dealer.",
+		},
+		"lifeboat_lager": {
+			"name": "Lifeboat Lager",
+			"kind": "drink",
+			"rarity": 1,
+			"drunk_points": 2, 
+			"icon": "res://art/drinks/Screenshot_2026-11-29_at_3.40.32_PM-removebg-preview.png",
+			"effects": {
+				"refund_loss": 0.05,
+			}, 
+			"desc": "Refunds 5% of your bet after every lost hand.",
+		},
+		"pier_pressure": {
+			"name": "Pier Pressure",
+			"kind": "drink",
+			"rarity": 1,
+			"drunk_points": 2, 
+			"icon": "res://art/drinks/Cocktail_Bar_Free_Pixel_Icon_Pack_8_EXACT/0005.png",
+			"effects": {
+				"chips_win_bonus": 0.10,
+			}, 
+			"desc": "Gain 10% more chips on wins.",
+		},
+		"anchor_ale": {
+			"name": "Anchor Ale",
+			"kind": "drink",
+			"rarity": 1,
+			"drunk_points": 2, 
+			"region": Rect2(64.417, 0.0, 15.335, 15.985),
+			"icon": "res://art/drinks/Basic Pack.png",
+			"effects": {
+				"heal_on_win": 3,
+				"push_heal": 2,
+			}, 
+			"desc": "Heals 3 HP on every win and 2 on every push. No heal on loss.",
+		},
+		"golden_doubloon": {
+			"name": "Golden Doubloon",
+			"kind": "drink",
+			"rarity": 1,
+			"drunk_points": 2, 
+			"icon": "res://art/drinks/cocktails1/Single PNG/cocktail_2.png",
+			"effects": {
+				"chips_win_bonus": 0.10,
+			}, 
+			"desc": "Gain 10% more chips on win.",
+		},
 
-	"starboard_ipa": {"name": "Starboard IPA", "kind": "drink", "quality": 1,
-		"drunk_points": 2, "effects": {"damage_mult": 0.05}, "desc": "+5% damage"},
-	"dockside_cider": {"name": "Dockside Cider", "kind": "drink", "quality": 1,
-		"drunk_points": 2, "effects": {"chips_mult": 0.05}, "desc": "+5% chips from wins"},
-	"anchor_ale": {"name": "Anchor Ale", "kind": "drink", "quality": 1,
-		"drunk_points": 2, "effects": {"heal_on_win": 3}, "desc": "Heal 3 HP on every win"},
-	"shipmate_sangria": {"name": "Shipmate Sangria", "kind": "drink", "quality": 3,
-		"drunk_points": 3, "effects": {"drink_boost": 0.07}, "desc": "Boosts every other drink by 7%"},
-	"virgin_mojito": {"name": "Virgin Voyage Mojito", "kind": "drink", "quality": 4,
-		"drunk_points": 0, "effects": {"armor": 1}, "desc": "+1 armor, no drunk points"},
-	"captains_reserve": {"name": "Captains Reserve", "kind": "drink", "quality": 4,
-		"drunk_points": 5, "effects": {"damage_flat": 2, "max_hp": 10, "armor": 1, "drink_slots": 1},
-		"desc": "+2 damage, +10 max HP, +1 armor, +1 drink slot"},
+	# ========================
+	# RARE
+	# ========================
+
+		"shipmate_sangria": {
+			"name": "Shipmate Sangria",
+			"kind": "drink",
+			"rarity": 2,
+			"drunk_points": 3, 
+			"icon": "res://art/drinks/Screenshot_2026-11-29_at_3.30.59_PM-removebg-preview.png",
+			"effects": {
+				"drink_boost": 0.07,
+			}, 
+			"desc": "Boost the effects of every other drink by 7%",
+		},
+		
+	# ========================
+	# LEGENDARY
+	# ========================
+
+		"virgin_voyage_mojito": {
+			"name": "Virgin Voyage Mojito",
+			"kind": "drink",
+			"rarity": 3,
+			"drunk_points": 0, 
+			"icon": "res://art/drinks/Cocktail_Bar_Free_Pixel_Icon_Pack_8_EXACT/0004.png",
+			"effects": {
+				"armor": 1,
+				"drunk_immunity": true,
+				"curse_immunity_floor": true,
+			}, 
+			"desc": "Ignore drunk effects, become immune to drink curses for this floor, and gain +1 armor.",
+		},
+		"boardwalk_bubbly": {
+			"name": "Boardwalk Bubbly",
+			"kind": "drink",
+			"rarity": 3,
+			"drunk_points": 1, 
+			"icon": "res://art/drinks/Cocktail_Bar_Free_Pixel_Icon_Pack_8_EXACT/0004.png",
+			"effects": {
+				"drunk_bonus": 0.50,
+				"wasted_no_force_hit": true,
+			}, 
+			"desc": "Make drunk level bonuses 50% stronger and being wasted no longer forces you to hit. ",
+		},
+		"captains_reserve": {
+			"name": "Captain's Reserve",
+			"kind": "drink",
+			"rarity": 3,
+			"drunk_points": 5, 
+			"icon": "res://art/drinks/Cocktail_Bar_Free_Pixel_Icon_Pack_8_EXACT/0008.png",
+			"effects": {
+				"damage_flat": 2,
+				"max_hp": 10,
+				"armor": 1,
+				"drink_slots": 1,
+			}, 
+			"desc": "Gain +2 damage, +10 maximum HP, and +1 drink slot",
+		},
 }
 
 func price_of(id: String) -> int:
@@ -96,7 +264,7 @@ func roll_items(kind: String, count: int) -> Array[String]:
 	return out
 
 func calc_stats(ids: Array) -> Dictionary:
-	var stats := BASE_STATS.duplicate()
+	var stats := BASE_STATS.duplicate(true)
 	var boost := 0.0
 	for id in ids:
 		if not ITEMS.has(id):
@@ -111,7 +279,9 @@ func calc_stats(ids: Array) -> Dictionary:
 			if key == "drink_boost":
 				continue
 			var value = item.effects[key]
-			if key in ["damage_mult", "chips_mult", "thorns"]:
-				value *= scale
-			stats[key] += value
+			if typeof(value) == TYPE_BOOL:
+				stats[key] = stats.get(key, false) or value
+			else:
+				var mult := 1.0 if key == "drink_slots" else scale
+				stats[key] = stats.get(key, 0) + value * mult
 	return stats

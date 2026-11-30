@@ -436,11 +436,7 @@ func _on_slot_pressed(slot_index: int) -> void:
 	max_drinks += extra_slots
 	
 	refresh_ui()
-	
-	# Tell your main game / player script to deduct gold & add the drink
 	drink_purchased.emit(chosen_drink_id, cost)
-	# Add chosen_drink_id to player inventory here
-	RunState.add_item(chosen_drink_id)
 func _on_back_pressed() -> void:
 	queue_free()
 # ========================

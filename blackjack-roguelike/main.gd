@@ -38,6 +38,7 @@ func start_battle(boss) -> void:
 	if battle != null:
 		return
 	current_boss = boss
+	money_counter.visible = false
 	world.process_mode = Node.PROCESS_MODE_DISABLED
 	battle = BATTLE_SCENE.instantiate()
 	battle.dealer = boss.get("dealer") #fodder doesnt have one so this is just null for them
@@ -50,6 +51,7 @@ func start_battle(boss) -> void:
 func _on_battle_finished(won: bool) -> void:
 	var enemy = current_boss
 	battle.queue_free()
+	money_counter.visible = true
 	battle = null
 	world.process_mode = Node.PROCESS_MODE_PAUSABLE
 	current_boss = null

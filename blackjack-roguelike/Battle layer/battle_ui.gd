@@ -53,6 +53,7 @@ func _ready() -> void:
 	player_portrait.sprite_frames = build_frames(PLAYER_SHEET)
 	player_portrait.play("idle")
 	player_portrait.animation_finished.connect(func(): player_portrait.play("idle"))
+	
 
 func _input(event: InputEvent) -> void:
 	if get_tree().paused or not visible:
