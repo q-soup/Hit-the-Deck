@@ -11,6 +11,7 @@ var bet_popup: PanelContainer
 var bet_slider: HSlider
 var bet_amount_label: Label
 var deal_button: Button
+var bet_pulse: Tween #to draw focus to the bet button
 
 @onready var wager: Control = $Root/Wager
 @onready var bet_button: Button = $Root/Wager/BetButton
@@ -116,10 +117,7 @@ func clear_hands() -> void:
 func show_result(text: String) -> void:
 	banner_label.text = text
 	next_round_button.show()
-	var banner: Control = $Root/Banner
-	banner.pivot_offset = banner.size / 2
-	banner.scale = Vector2(1.3, 1.3)
-	create_tween().tween_property(banner, "scale", Vector2.ONE, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	pop_banner()
 
 func set_buttons_enabled(enabled: bool) -> void:
 	hit_button.disabled = not enabled
@@ -305,7 +303,27 @@ func show_betting(money: int) -> void:
 	bet = mini(bet, money)
 	_refresh_bet_ui()
 	wager.show()
+	banner_label.text = "PLACE YOUR BET"
+	pop_banner()
+	bet_button.pivot_offset = bet_button.size / 2
+	if bet_pulse:
+		bet_pulse.kill()
+	bet_pulse = create_tween().set_loops() #pulse till they bet so its obvious what to click
+	bet_pulse.tween_property(bet_button, "scale", Vector2(1.1, 1.1), 0.4).set_trans(Tween.TRANS_SINE)
+	bet_pulse.tween_property(bet_button, "scale", Vector2.ONE, 0.4).set_trans(Tween.TRANS_SINE)
+	bet_button.grab_focus() #so space/controller works right away
 
 func hide_betting() -> void:
 	wager.hide()
 	bet_popup.hide()
+	if bet_pulse:
+		bet_pulse.kill()
+	bet_button.scale = Vector2.ONE
+	banner_label.text = "YOUR TURN"
+	pop_banner()
+
+func pop_banner() -> void:
+	var banner: Control = $Root/Banner
+	banner.pivot_offset = banner.size / 2
+	banner.scale = Vector2(1.3, 1.3)
+	create_tween().tween_property(banner, "scale", Vector2.ONE, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
