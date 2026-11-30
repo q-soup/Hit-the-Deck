@@ -5,7 +5,7 @@
 [ext_resource type="PackedScene" uid="uid://c3fjincv3ril0" path="res://interactables/interactable.tscn" id="2_hsoub"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_sc8wt"]
-size = Vector2(48, 48)
+size = Vector2(48, 36)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_qn6av"]
 size = Vector2(64, 40)
@@ -18,7 +18,7 @@ texture = ExtResource("1_n535t")
 offset = Vector2(0, -32)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1444643529]
-position = Vector2(0, -20)
+position = Vector2(0, -14)
 shape = SubResource("RectangleShape2D_sc8wt")
 
 [node name="Interactable" parent="." unique_id=1726701162 instance=ExtResource("2_hsoub")]

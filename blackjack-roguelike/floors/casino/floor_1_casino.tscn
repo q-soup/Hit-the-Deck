@@ -75,4 +75,4 @@ position = Vector2(208, 288)
 position = Vector2(224, 288)
 
 [node name="ShopMachine" parent="." unique_id=1219544337 instance=ExtResource("3_khug1")]
-position = Vector2(648, 70)
+position = Vector2(648, 97)

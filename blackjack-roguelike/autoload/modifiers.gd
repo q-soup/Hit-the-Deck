@@ -2,6 +2,9 @@ extends Node
 class_name Modifiers
 
 signal drink_purchased(drink_id: String, cost: int)
+@onready var bubble_text: Label = $SpeechBubble/Text
+const GREETING := "hi there! what would you like to drink today?"
+var talk: Tween
 @onready var money_label: Label = $MoneyLabel
 @onready var slots: Array[Button] = [
 	$DrinkButton1,
@@ -347,7 +350,10 @@ func _ready() -> void:
 		slots[i].expand_icon = true
 		slots[i].icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		slots[i].pressed.connect(_on_slot_pressed.bind(i))
-		
+		slots[i].mouse_entered.connect(_on_slot_hovered.bind(i))
+		slots[i].focus_entered.connect(_on_slot_hovered.bind(i))
+		slots[i].mouse_exited.connect(say.bind(GREETING))
+	say(GREETING)
 	RunState.money_changed.connect(_on_money_changed)
 	money_label.text = str(RunState.money)
 	if not has_rolled:
@@ -388,22 +394,13 @@ func refresh_ui():
 		var cost := price_of(drink_id)
 
 		name_labels[i].text = data["name"]
-		
+
 		if sold_slots[i]:
 			price_labels[i].text = "Sold"
 			slot.disabled = true
 		else:
-			price_labels[i].text = "%d Chips" % price_of(drink_id)
+			price_labels[i].text = "%d Chips" % cost
 			slot.disabled = limit_reached or not RunState.can_afford(cost)
-			
-		var rarity_label: String = RARITY_NAME.get(data.get("rarity", 1), "Common")
-		var drunk_pts: int = data.get("drunk_points", 0)
-		slot.tooltip_text = "%s (%s)\n%s\nDrunk Points: +%d" % [
-			data["name"],
-			rarity_label,
-			data["desc"],
-			drunk_pts
-		]
 
 		var icon_path: String = data.get("icon", "")
 		if icon_path != "" and ResourceLoader.exists(icon_path):
@@ -415,9 +412,10 @@ func refresh_ui():
 				slot.icon = atlas
 			else:
 				slot.icon = base_tex
-				
+	
 func _on_slot_pressed(slot_index: int) -> void:
 	if purchased_drinks.size() >= max_drinks:
+		say("enjoy!" if purchased_drinks.size() < max_drinks else "enjoy! that's your limit for now")
 		return
 	
 	var chosen_drink_id := offered_ids[slot_index]
@@ -488,4 +486,18 @@ static func calc_stats(inventory: Array[String]) -> Dictionary:
 
 	return result
 	
-	
+func say(line: String) -> void:
+	bubble_text.text = line
+	bubble_text.visible_ratio = 0.0
+	if talk:
+		talk.kill()
+	talk = create_tween() #typewriter effect
+	talk.tween_property(bubble_text, "visible_ratio", 1.0, line.length() * 0.02)
+
+func _on_slot_hovered(i: int) -> void:
+	if sold_slots[i]:
+		say("that one's all gone, sorry!")
+		return
+	var data: Dictionary = DRINKS[offered_ids[i]]
+	var rarity: String = RARITY_NAME.get(data.get("rarity", 1), "Common")
+	say("ah, the %s! %s\n(%s, +%d drunk)" % [data["name"], data["desc"], rarity.to_lower(), data.get("drunk_points", 0)])

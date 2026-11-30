@@ -37,6 +37,21 @@ content_margin_bottom = 7.0
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_hmdlj"]
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_sc8wt"]
+content_margin_left = 6.0
+content_margin_right = 6.0
+content_margin_bottom = 6.0
+bg_color = Color(1, 0.9647059, 0.8784314, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.101960786, 0.15686275, 0.34509805, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
 [node name="bartender_scene" type="CanvasLayer" unique_id=780137211]
 script = ExtResource("1_73k33")
 
@@ -258,5 +273,18 @@ offset_right = 36.0
 offset_bottom = 345.0
 texture = ExtResource("7_3v6h0")
 expand_mode = 1
+
+[node name="SpeechBubble" type="PanelContainer" parent="." unique_id=343492001]
+offset_left = 318.0
+offset_top = 68.0
+offset_right = 470.0
+offset_bottom = 90.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_sc8wt")
+
+[node name="Text" type="Label" parent="SpeechBubble" unique_id=573457176]
+custom_minimum_size = Vector2(140, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.101960786, 0.15686275, 0.34509805, 1)
+autowrap_mode = 2
 
 [connection signal="pressed" from="Button4" to="." method="_on_back_pressed"]
