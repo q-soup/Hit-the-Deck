@@ -18,13 +18,13 @@
 [ext_resource type="StyleBox" uid="uid://bw3c6m0xidix6" path="res://art/ui/brass_button.tres" id="14_pbwqu"]
 [ext_resource type="AudioStream" uid="uid://blsb1y58lby44" path="res://audio/foghorn.ogg" id="16_smo76"]
 
-[sub_resource type="Gradient" id="Gradient_34tav"]
+[sub_resource type="Gradient" id="Gradient_edjsg"]
 interpolation_mode = 1
 offsets = PackedFloat32Array(0, 0.18, 0.3301887, 0.34, 0.58, 0.65, 0.69)
 colors = PackedColorArray(0.101960786, 0.15686275, 0.34509805, 1, 0.18039216, 0.18431373, 0.41960785, 1, 0.29411766, 0.21960784, 0.47058824, 1, 0.49411765, 0.2627451, 0.50980395, 1, 0.7058824, 0.32156864, 0.4862745, 1, 0.8862745, 0.47843137, 0.36862746, 1, 0.9490196, 0.7019608, 0.36862746, 1)
 
 [sub_resource type="GradientTexture2D" id="GradientTexture2D_sc8wt"]
-gradient = SubResource("Gradient_34tav")
+gradient = SubResource("Gradient_edjsg")
 fill_to = Vector2(0, 1)
 
 [sub_resource type="Gradient" id="Gradient_v7nos"]
@@ -372,7 +372,6 @@ theme_override_styles/focus = ExtResource("12_ypgk5")
 text = "Controls"
 
 [node name="Credits" type="Button" parent="Buttons" unique_id=327337880]
-visible = false
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.9647059, 0.8784314, 1)
 theme_override_styles/normal = ExtResource("14_pbwqu")
@@ -407,3 +406,5 @@ text = "v1.0"
 
 [node name="Foghorn" type="AudioStreamPlayer" parent="." unique_id=504562432]
 stream = ExtResource("16_smo76")
+
+[connection signal="pressed" from="Buttons/Credits" to="." method="_on_credits_pressed"]

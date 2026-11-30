@@ -1,0 +1,186 @@
+[gd_scene format=3 uid="uid://3awk0andyaf4"]
+
+[ext_resource type="Texture2D" uid="uid://cojmfuecd4hum" path="res://art/ui/suit_club.tres" id="1_bacv1"]
+[ext_resource type="Script" uid="uid://byrkjnymg0n4x" path="res://credits/credits.gd" id="1_eo3r1"]
+[ext_resource type="Texture2D" uid="uid://ckx60fk72de5y" path="res://art/ui/suit_diamond.tres" id="2_24bn4"]
+[ext_resource type="Texture2D" uid="uid://dl82vpme7pqd1" path="res://art/ui/suit_heart.tres" id="3_lj7uq"]
+[ext_resource type="Texture2D" uid="uid://c2ebbn1dhpgji" path="res://art/ui/suit_spade.tres" id="4_eo3r1"]
+[ext_resource type="Texture2D" uid="uid://bilpwgkifbsrs" path="res://art/ui/chip_icon.tres" id="5_1yjav"]
+[ext_resource type="Texture2D" uid="uid://4qp3tdb4tund" path="res://player/animations/adventurer_default_walk_sw_00.png" id="6_lj7uq"]
+[ext_resource type="Texture2D" uid="uid://bf1x4t2inablx" path="res://art/drinks/cocktails1/Single PNG/cocktail_2.png" id="7_eo3r1"]
+
+[sub_resource type="Gradient" id="Gradient_34tav"]
+interpolation_mode = 1
+offsets = PackedFloat32Array(0, 0.18, 0.3301887, 0.34, 0.58, 0.65, 0.69)
+colors = PackedColorArray(0.101960786, 0.15686275, 0.34509805, 1, 0.18039216, 0.18431373, 0.41960785, 1, 0.29411766, 0.21960784, 0.47058824, 1, 0.49411765, 0.2627451, 0.50980395, 1, 0.7058824, 0.32156864, 0.4862745, 1, 0.8862745, 0.47843137, 0.36862746, 1, 0.9490196, 0.7019608, 0.36862746, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_bvn8s"]
+gradient = SubResource("Gradient_34tav")
+fill_to = Vector2(0, 1)
+
+[sub_resource type="Gradient" id="Gradient_t8fr6"]
+offsets = PackedFloat32Array(0, 0, 1)
+colors = PackedColorArray(0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 0)
+
+[node name="Credits" type="CanvasLayer" unique_id=737738610]
+script = ExtResource("1_eo3r1")
+
+[node name="Sky" type="TextureRect" parent="." unique_id=177743935]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = SubResource("GradientTexture2D_bvn8s")
+expand_mode = 1
+
+[node name="Stars" type="CPUParticles2D" parent="." unique_id=1360454529]
+position = Vector2(320, 100)
+amount = 30
+lifetime = 7.0
+emission_shape = 3
+emission_rect_extents = Vector2(320, 100)
+gravity = Vector2(0, 0)
+scale_amount_min = 2.0
+scale_amount_max = 2.0
+color_ramp = SubResource("Gradient_t8fr6")
+
+[node name="Label" type="Label" parent="." unique_id=826468914]
+offset_left = 188.0
+offset_top = 31.0
+offset_right = 458.0
+offset_bottom = 47.0
+offset_transform_enabled = true
+offset_transform_scale = Vector2(4, 4)
+text = "CREDITS"
+horizontal_alignment = 1
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=571658862]
+position = Vector2(30, 31)
+scale = Vector2(2.6875, 2.625)
+texture = ExtResource("1_bacv1")
+
+[node name="Sprite2D2" type="Sprite2D" parent="." unique_id=1949568829]
+position = Vector2(612.99994, 32)
+scale = Vector2(2.5625, 2.75)
+texture = ExtResource("2_24bn4")
+
+[node name="Sprite2D3" type="Sprite2D" parent="." unique_id=121514456]
+position = Vector2(26, 333.99997)
+scale = Vector2(2.9375, 2.6875)
+texture = ExtResource("3_lj7uq")
+
+[node name="Sprite2D4" type="Sprite2D" parent="." unique_id=1391559404]
+position = Vector2(619, 332)
+scale = Vector2(2.6875, 3)
+texture = ExtResource("4_eo3r1")
+
+[node name="Label2" type="Label" parent="." unique_id=1093679369]
+offset_left = 59.0
+offset_top = 118.0
+offset_right = 202.0
+offset_bottom = 246.0
+theme_override_constants/line_spacing = 5
+text = "Overworld Team:
+Jude-Anne Forsythe
+Jules Siegelwax
+Battle Team:
+James Wells
+Ethan Smith
+Justyn Sinanan"
+
+[node name="Label3" type="Label" parent="." unique_id=1793573327]
+offset_left = 79.0
+offset_top = 92.0
+offset_right = 154.0
+offset_bottom = 106.0
+offset_transform_enabled = true
+offset_transform_scale = Vector2(1.2, 1.2)
+text = "Developers"
+
+[node name="Sprite2D5" type="Sprite2D" parent="." unique_id=152828700]
+position = Vector2(51, 125)
+scale = Vector2(0.3125, 0.33333334)
+texture = ExtResource("5_1yjav")
+
+[node name="Sprite2D6" type="Sprite2D" parent="." unique_id=1353243776]
+position = Vector2(59.000004, 99)
+scale = Vector2(0.45312488, 0.46666735)
+texture = ExtResource("5_1yjav")
+
+[node name="Sprite2D7" type="Sprite2D" parent="." unique_id=1452631492]
+position = Vector2(169, 99)
+scale = Vector2(0.4531253, 0.4833333)
+texture = ExtResource("5_1yjav")
+
+[node name="Sprite2D8" type="Sprite2D" parent="." unique_id=1625880904]
+position = Vector2(52, 182)
+scale = Vector2(0.3125, 0.33333334)
+texture = ExtResource("5_1yjav")
+
+[node name="Sprite2D9" type="Sprite2D" parent="." unique_id=1543345257]
+position = Vector2(115.000015, 29.000004)
+scale = Vector2(0.3125, 0.33333334)
+texture = ExtResource("5_1yjav")
+
+[node name="Label4" type="Label" parent="." unique_id=674150346]
+offset_left = 436.0
+offset_top = 93.0
+offset_right = 501.0
+offset_bottom = 107.0
+offset_transform_enabled = true
+offset_transform_scale = Vector2(1.25, 1.25)
+text = "Resources"
+
+[node name="Sprite2D10" type="Sprite2D" parent="." unique_id=1521057563]
+position = Vector2(414.25, 99.75)
+scale = Vector2(0.48437506, 0.4833333)
+texture = ExtResource("5_1yjav")
+
+[node name="Sprite2D11" type="Sprite2D" parent="." unique_id=1193612493]
+position = Vector2(522.25, 99.75)
+scale = Vector2(0.48437506, 0.4833333)
+texture = ExtResource("5_1yjav")
+
+[node name="Label5" type="Label" parent="." unique_id=59167224]
+offset_left = 238.0
+offset_top = 93.0
+offset_right = 731.0
+offset_bottom = 247.0
+offset_transform_enabled = true
+offset_transform_scale = Vector2(0.6, 0.6)
+theme_override_constants/line_spacing = 6
+text = "Jephed, Game Between The Lines, https://gamebetweenthelines.com/
+LimeZu Modern UI https://limezu.itch.io/
+Chierit Demon Slime https://chierit.itch.io/boss-demon-slime
+Cecilia Barista https://cecixp.itch.io/bartenderbarista-icon-pack
+Helm3t Cocktail Assets https://helm3t.itch.io/cocktail-pixel-icon-pack
+Ivory Red (Pixel) Poker Cards https://ivoryred.itch.io/pixel-poker-cards
+Other pixel art created by us.
+"
+
+[node name="Sprite2D12" type="Sprite2D" parent="." unique_id=1435137303]
+position = Vector2(491, 268.00003)
+scale = Vector2(2.5625, 2.453126)
+texture = ExtResource("6_lj7uq")
+
+[node name="Sprite2D13" type="Sprite2D" parent="." unique_id=330324969]
+position = Vector2(471.125, 277)
+scale = Vector2(0.4453111, 0.43750077)
+texture = ExtResource("7_eo3r1")
+
+[node name="CloseButton" type="Button" parent="." unique_id=1933692663]
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -366.0
+offset_top = 136.0
+offset_right = -294.0
+offset_bottom = 173.5
+grow_horizontal = 0
+grow_vertical = 2
+text = "Back"
+
+[connection signal="pressed" from="CloseButton" to="." method="_on_close_button_pressed"]
