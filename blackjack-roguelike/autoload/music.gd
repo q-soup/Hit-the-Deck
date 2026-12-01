@@ -14,6 +14,7 @@ const TRACKS := {
 const FADE := 0.4
 const VOLUME := -6.0
 
+var playback_enabled := true
 var player := AudioStreamPlayer.new()
 var current := ""
 var stack: Array = [] #what to go back to, like casino under a battle
@@ -42,6 +43,8 @@ func _switch(track: String, from := 0.0) -> void:
 	if track == current and player.playing:
 		return
 	current = track
+	if not playback_enabled:
+		return
 	if fade:
 		fade.kill()
 	fade = create_tween()

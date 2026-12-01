@@ -17,7 +17,33 @@ Made for CSE2410 at Florida Tech by Jude-Anne Forsythe, James Wells, Jules Siege
 -Now you're strong enough to challenge the final boss. Beat him to win. If you hit O HP at any point, the run is over.
 
 ### Running the Tests
-instructions etc
+
+The regression suite runs 67 checks across 10 scenarios, including blackjack rules, combat, shops, inventory, menus, victory and defeat, and leaving a fight. It runs Godot headless, so no game window opens.
+
+1. Install Python 3.9 or newer and Godot 4.7.2.
+2. Open `blackjack-roguelike/project.godot` in Godot once and let the project assets finish importing.
+3. Open a terminal in the repository root, the `Hit-the-Deck` folder containing `blackjack-roguelike`.
+4. Run the command for your operating system.
+
+**Windows (PowerShell)**
+
+```powershell
+py blackjack-roguelike/tests/regression/run.py
+```
+
+**macOS or Linux**
+
+```bash
+python3 blackjack-roguelike/tests/regression/run.py
+```
+
+If the runner reports `Cannot launch Godot`, pass the full path to your Godot executable with `--godot`. For example, on Windows, replace the path below with the location of your own `.exe`:
+
+```powershell
+py blackjack-roguelike/tests/regression/run.py --godot "C:\Tools\Godot\Godot.exe"
+```
+
+A successful run ends with `Failed scenarios: none`. If a scenario fails, check its output for the failed expectation or Godot error.
 
 ### Credits
 #### Art:
