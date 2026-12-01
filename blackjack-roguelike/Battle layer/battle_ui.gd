@@ -56,10 +56,12 @@ signal stand_pressed
 signal next_round_pressed
 
 func _ready() -> void:
+	_build_bet_popup()
+	bet_button.pressed.connect(_open_bet_popup)
+	
 	hit_button.pressed.connect(func(): hit_pressed.emit())
 	stand_button.pressed.connect(func(): stand_pressed.emit())
 	next_round_button.pressed.connect(func(): next_round_pressed.emit())
-	bet_button.pressed.connect(_open_bet_popup)
 	RunState.money_changed.connect(_on_money_changed)
 	_build_bet_popup() #has to exist before show_betting runs
 	banner_label.text = "YOUR TURN"
@@ -115,8 +117,9 @@ func clear_hands() -> void:
 		player_hand.remove_child(c)
 		c.queue_free()
 
-func show_result(text: String) -> void:
+func show_result(text: String, can_exit: bool = false) -> void:
 	banner_label.text = text
+	$Root/ExitHint.visible = can_exit
 	next_round_button.show()
 	pop_banner()
 
@@ -306,6 +309,7 @@ func show_betting(money: int) -> void:
 	_refresh_bet_ui()
 	wager.show()
 	banner_label.text = "PLACE YOUR BET"
+	$Root/ExitHint.show()
 	pop_banner()
 	bet_button.pivot_offset = bet_button.size / 2
 	if bet_pulse:
@@ -317,6 +321,7 @@ func show_betting(money: int) -> void:
 
 func hide_betting() -> void:
 	wager.hide()
+	$Root/ExitHint.hide()
 	bet_popup.hide()
 	if bet_pulse:
 		bet_pulse.kill()

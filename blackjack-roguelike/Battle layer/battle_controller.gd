@@ -17,6 +17,7 @@ var dealer: DealerData
 @export var boss_name := "Boss"
 var boss_hp: int
 var current_bet := 0
+var can_exit_fight := false
 
 func _ready() -> void:
 	start_battle()
@@ -57,6 +58,7 @@ func _on_next_round_pressed() -> void:
 	begin_betting()
 
 func begin_betting() -> void:
+	can_exit_fight = true
 	shown_player = 0
 	shown_dealer = 0
 	hole_revealed = false
@@ -68,6 +70,7 @@ func begin_betting() -> void:
 	battle_ui.show_betting(RunState.money)
 
 func _on_deal_pressed(bet: int) -> void:
+	can_exit_fight = false
 	current_bet = mini(bet, RunState.money)
 	RunState.spend_money(current_bet)   # held until the hand resolves
 	battle_ui.hide_betting()
@@ -106,9 +109,10 @@ func _on_round_ended(result: String, message: String) -> void:
 		message = "Boss defeated!"
 	elif RunState.hp == 0:
 		message = "You lost..."
-
+	
+	can_exit_fight = boss_hp > 0 and RunState.hp > 0
 	battle_ui.react(result)
-	battle_ui.show_result(message)
+	battle_ui.show_result(message, can_exit_fight)
 	battle_ui.set_buttons_enabled(false)
 	refresh_ui()
 
