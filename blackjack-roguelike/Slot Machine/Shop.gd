@@ -20,6 +20,7 @@ var sold: Array[bool] = []
 @onready var info_desc: Label = $Info/Desc
 
 func _ready() -> void:
+	Music.push("shop")
 	reroll_button.text = str(reroll_cost)
 	for i in slots.size():
 		var buy: Button = slots[i].get_node("Buy")
@@ -99,3 +100,6 @@ func _on_reroll_pressed() -> void:
 func _on_money_changed(amount: int) -> void:
 	money_label.text = str(amount)
 	refresh_buttons()
+	
+func _exit_tree() -> void:
+	Music.pop()

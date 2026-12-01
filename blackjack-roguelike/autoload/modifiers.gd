@@ -343,6 +343,7 @@ static var has_rolled: bool = false
 static var sold_slots: Array[bool] = [false, false, false]
 
 func _ready() -> void:
+	Music.push("bar")
 	var mc := get_tree().current_scene.get_node_or_null("MoneyCounter")
 	if mc:
 		mc.visible = false
@@ -361,6 +362,7 @@ func _ready() -> void:
 	else:
 		refresh_ui()
 func _exit_tree() -> void:
+	Music.pop()
 	var mc := get_tree().current_scene.get_node_or_null("MoneyCounter")
 	if mc:
 		mc.visible = true

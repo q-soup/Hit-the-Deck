@@ -30,7 +30,7 @@ func _ready() -> void:
 	
 	for machine in get_tree().get_nodes_in_group("shop"):
 		machine.shop_requested.connect(open_shop)
-		
+	Music.play("casino")
 func _on_money_changed(amount: int):
 	money_label.text = str(amount)
 	
@@ -38,6 +38,7 @@ func start_battle(boss) -> void:
 	if battle != null:
 		return
 	current_boss = boss
+	Music.push("boss" if boss.is_in_group("boss") else "fodder")
 	money_counter.visible = false
 	world.process_mode = Node.PROCESS_MODE_DISABLED
 	battle = BATTLE_SCENE.instantiate()
@@ -49,6 +50,7 @@ func start_battle(boss) -> void:
 	battle.finished.connect(_on_battle_finished)
 
 func _on_battle_finished(won: bool) -> void:
+	Music.pop()
 	var enemy = current_boss
 	battle.queue_free()
 	money_counter.visible = true
