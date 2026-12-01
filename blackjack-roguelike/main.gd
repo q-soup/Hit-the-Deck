@@ -49,14 +49,17 @@ func start_battle(boss) -> void:
 	battle_layer.add_child(battle)
 	battle.finished.connect(_on_battle_finished)
 
-func _on_battle_finished(won: bool) -> void:
+func _close_battle() -> void:
 	Music.pop()
-	var enemy = current_boss
 	battle.queue_free()
-	money_counter.visible = true
 	battle = null
-	world.process_mode = Node.PROCESS_MODE_PAUSABLE
 	current_boss = null
+	money_counter.visible = true
+	world.set_deferred("process_mode", Node.PROCESS_MODE_PAUSABLE)
+
+func _on_battle_finished(won: bool) -> void:
+	var enemy = current_boss
+	_close_battle()
 	if enemy.get("is_final_boss") == true:
 		if won:
 			get_tree().change_scene_to_file("res://win screen/win_screen.tscn")
@@ -104,6 +107,11 @@ func close_shop() -> void:
 	world.set_deferred("process_mode", Node.PROCESS_MODE_PAUSABLE) #deferred so leaving doesnt instantly reopen it like that glitch we had with the battle
 	
 func _input(event: InputEvent) -> void:
+	if event.is_action_pressed("cancel_fight"):
+		if battle != null and battle.can_exit_fight and not get_tree().paused:
+			get_viewport().set_input_as_handled()
+			_close_battle()
+		return
 	if not (event is InputEventKey):
 		return
 	if event.keycode != KEY_E or not event.pressed or event.echo:
