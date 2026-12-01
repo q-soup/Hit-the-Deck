@@ -11,10 +11,10 @@ Made for CSE2410 at Florida Tech by Jude-Anne Forsythe, James Wells, Jules Siege
 4. Press F5 or the play button in the top right of the project editor to start the game.
 
 ### How to Play
--Walk around the casino floor and interact with enemies to fight them
--Each round, place a bet, then hit or stand. If you win the hand, you damage the enemy and win chips. If you lose, you take damage.
--Spend your chips at the shop (power-ups) and at the bar (drinks).
--Now you're strong enough to challenge the final boss. Beat him to win. If you hit O HP at any point, the run is over.
+- Walk around the casino floor and interact with enemies to fight them
+- Each round, place a bet, then hit or stand. If you win the hand, you damage the enemy and win chips. If you lose, you take damage.
+- Spend your chips at the shop (power-ups) and at the bar (drinks).
+- Now you're strong enough to challenge the final boss. Beat him to win. If you hit O HP at any point, the run is over.
 
 ### Running the Tests
 
