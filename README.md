@@ -20,4 +20,23 @@ Made for CSE2410 at Florida Tech by Jude-Anne Forsythe, James Wells, Jules Siege
 instructions etc
 
 ### Credits
-will copy from credits.md when that's up-to-date
+#### Art:
+- Jephed, Game Between The Lines: https://gamebetweenthelines.com/
+- LimeZu, Modern UI: https://limezu.itch.io/
+- Chierit, Demon Slime: https://chierit.itch.io/boss-demon-slime
+- Cecilia, Barista: https://cecixp.itch.io/bartenderbarista-icon-pack
+- Helm3t, Cocktail Assets: https://helm3t.itch.io/cocktail-pixel-icon-pack
+- Ivory Red, (Pixel) Poker Cards: https://ivoryred.itch.io/pixel-poker-cards
+- Mulato, Slot Machine Kit 32: https://mulato.itch.io/slot-machine-kit-32
+- YukiPixels, BoldPixels font (CC BY-SA 4.0): https://yukipixels.itch.io/boldpixels
+- Other pixel art created by us.
+#### Music:
+- "Niji o Mitai no" - Sonomi Tameoka
+- "Color Your Night" - Atsushi Kitajoh, Persona 3 Reload (Atlus)
+- "Time to Make History" - Shoji Meguro, Persona 4 Golden (Atlus)
+- "Stardust Speedway Zone Act 1" - Tee Lopes, Sonic Mania (Sega)
+- "Hotel" - Toby Fox, Undertale
+- "K.K. House" - Kazumi Totaka, Animal Crossing (Nintendo)
+- "Beneath the Mask" - Shoji Meguro, Persona 5 (Atlus)
+- "Heartbeat, Heartbreak" - Shoji Meguro, Persona 4 (Atlus)
+- "Jump Up, Super Star!" - Naoto Kubo, Super Mario Odyssey (Nintendo)
