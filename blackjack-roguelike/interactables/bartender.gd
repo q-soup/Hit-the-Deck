@@ -1,7 +1,6 @@
 extends CharacterBody2D
 
 const BARTENDER_SCENE: PackedScene = preload("res://interactables/bartender_scene.tscn")
-@onready var sprite = $CharacterBody2D
 
 func _ready():
 	add_to_group("bartender")

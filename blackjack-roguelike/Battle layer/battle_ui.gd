@@ -56,6 +56,9 @@ signal stand_pressed
 signal next_round_pressed
 
 func _ready() -> void:
+	_build_bet_popup()
+	bet_button.pressed.connect(_open_bet_popup)
+	
 	hit_button.pressed.connect(func(): hit_pressed.emit())
 	stand_button.pressed.connect(func(): stand_pressed.emit())
 	next_round_button.pressed.connect(func(): next_round_pressed.emit())
