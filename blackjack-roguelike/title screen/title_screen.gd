@@ -18,6 +18,7 @@ func _ready() -> void:
 	start_button.grab_focus() #so keyboard/controller works right away
 	bob_ship()
 	ship.gui_input.connect(_on_ship_clicked)
+	Music.play("main_menu")
 
 func _on_start() -> void:
 	RunState.reset_run() #fresh run every time

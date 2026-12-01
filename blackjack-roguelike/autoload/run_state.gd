@@ -34,6 +34,10 @@ func set_paused(paused: bool):
 	current_state = State.PAUSED if paused else State.PLAYING
 	get_tree().paused = paused
 	pause_toggled.emit(paused)
+	if paused:
+		Music.push("pause")
+	else:
+		Music.pop()
 
 var max_hp = START_HP
 var hp = START_HP

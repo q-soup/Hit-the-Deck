@@ -20,6 +20,7 @@ config/icon="res://icon.svg"
 UpgradeDB="*res://autoload/upgrade_db.gd"
 RunState="*uid://25s8t4kxpdvm"
 Events="*uid://d0atvn5boc4ha"
+Music="*uid://dft1s5hlb2tbm"
 
 [display]
 
