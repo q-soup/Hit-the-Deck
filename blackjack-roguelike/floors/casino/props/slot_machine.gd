@@ -1,5 +1,6 @@
 extends StaticBody2D
 
+#decorative slot machine on the casino floor that spins on its own
 @onready var sprite := $AnimatedSprite2D
 
 func _ready():

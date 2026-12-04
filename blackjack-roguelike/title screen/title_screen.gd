@@ -1,5 +1,5 @@
 extends Control
-
+#title screen: start, controls, credits, quit, plus the bobbing ship easter egg
 const GAME_SCENE := "res://main.tscn"
 const CONTROLS_SCENE := preload("res://controls/controls.tscn")
 const CREDITS_SCENE := preload("res://credits/credits.tscn")

@@ -1,5 +1,5 @@
 extends CharacterBody2D
-
+#boss dealer on the floor, starts a fight and remembers if you beat them
 signal battle_requested(boss)
 var defeated := false
 @export var max_hp := 50 #set per enemy in the inspector

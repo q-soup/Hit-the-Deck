@@ -1,5 +1,5 @@
 extends Node
-
+#music autoload, plays the right song for each screen and fades between them
 const TRACKS := {
 	"main_menu": preload("res://audio/main_menu.ogg"),
 	"casino": preload("res://audio/casino.ogg"),
@@ -20,6 +20,7 @@ var current := ""
 var stack: Array = [] #what to go back to, like casino under a battle
 var fade: Tween
 
+#sets up the player so music keeps going between scenes
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS #keeps playing while paused
 	add_child(player)
@@ -39,6 +40,7 @@ func pop() -> void: #back to the last song, same spot
 	if prev[0] != "":
 		_switch(prev[0], prev[1])
 
+#fades out the old song and fades in the new one
 func _switch(track: String, from := 0.0) -> void:
 	if track == current and player.playing:
 		return

@@ -1,5 +1,5 @@
 extends Control
-
+#slot machine shop: shows 6 power-ups, pull the lever to reroll
 signal closed
 const CHIP_ICON = preload("res://art/ui/chip_icon.tres")
 

@@ -1,11 +1,4 @@
 extends Node
+#global signal bus so scenes can talk without knowing about each other
 
 signal battle_requested(boss: Node)
-# Called when the node enters the scene tree for the first time.
-func _ready() -> void:
-	pass # Replace with function body.
-
-
-# Called every frame. 'delta' is the elapsed time since the previous frame.
-func _process(delta: float) -> void:
-	pass

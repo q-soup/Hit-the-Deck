@@ -1,5 +1,5 @@
 extends StaticBody2D
-
+#slot machine shop on the casino floor, main.gd opens the shop when you interact
 signal shop_requested
 
 func _ready() -> void:

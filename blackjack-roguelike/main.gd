@@ -1,5 +1,5 @@
 extends Node
-
+#main game scene, opens and closes fights, the shop and the inventory on top of the casino floor
 const BATTLE_SCENE: PackedScene = preload("res://Battle layer/battle_controller.tscn")
 const SHOP_SCENE: PackedScene = preload("res://Slot Machine/SlotShop.tscn")
 #const BARTENDER_SCENE: PackedScene = preload("res://interactables/bartender_scene.tscn") #unused for rn
@@ -15,6 +15,7 @@ var current_boss = null
 var shop = null
 var bartender = null
 
+#connects every enemy, boss and shop on the floor and starts the casino music
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	world.process_mode = Node.PROCESS_MODE_PAUSABLE
@@ -31,9 +32,12 @@ func _ready() -> void:
 	for machine in get_tree().get_nodes_in_group("shop"):
 		machine.shop_requested.connect(open_shop)
 	Music.play("casino")
+
+#keeps the floor's chip counter updated
 func _on_money_changed(amount: int):
 	money_label.text = str(amount)
 	
+#freezes the floor and opens a fight with that enemy's stats
 func start_battle(boss) -> void:
 	if battle != null:
 		return
@@ -49,6 +53,7 @@ func start_battle(boss) -> void:
 	battle_layer.add_child(battle)
 	battle.finished.connect(_on_battle_finished)
 
+#closes the fight and unfreezes the floor
 func _close_battle() -> void:
 	Music.pop()
 	battle.queue_free()
@@ -57,6 +62,7 @@ func _close_battle() -> void:
 	money_counter.visible = true
 	world.set_deferred("process_mode", Node.PROCESS_MODE_PAUSABLE)
 
+#final boss goes to win/lose screens, otherwise the enemy reacts and a loss resets the run
 func _on_battle_finished(won: bool) -> void:
 	var enemy = current_boss
 	_close_battle()
@@ -72,6 +78,7 @@ func _on_battle_finished(won: bool) -> void:
 		enemy.on_lost()
 		RunState.reset_run()
 	
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and event.keycode == KEY_F1:
 		RunState.earn_money(100)   # TEMP: testing only
@@ -90,7 +97,9 @@ func close_bartender() -> void:
 		bartender.queue_free()
 	money_counter.visible = true
 	bartender = null
-	world.set_deferred("process_mode", Node.PROCESS_MODE_PAUSABLE)"""
+	world.set_deferred("process_mode", Node.PROCESS_MODE_PAUSABLE)""" #bartender opens itself rn, idk if someone will use this later tho
+
+#freezes the floor and opens the slot shop
 func open_shop() -> void:
 	if shop != null or battle != null:
 		return
@@ -100,12 +109,14 @@ func open_shop() -> void:
 	battle_layer.add_child(shop) #battle layer is on screen + always runs
 	shop.closed.connect(close_shop)
 
+#closes the shop and unfreezes the floor
 func close_shop() -> void:
 	shop.queue_free()
 	money_counter.visible = true
 	shop = null
 	world.set_deferred("process_mode", Node.PROCESS_MODE_PAUSABLE) #deferred so leaving doesnt instantly reopen it like that glitch we had with the battle
-	
+
+#R leaves a fight when allowed, E toggles the inventory on the floor
 func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("cancel_fight"):
 		if battle != null and battle.can_exit_fight and not get_tree().paused:

@@ -1,4 +1,5 @@
 extends Area2D
+#reusable "press F to interact" zone, used by enemies, bosses, the shop and the bartender
 class_name InteractionArea
 signal interacted
 

@@ -1,5 +1,5 @@
 extends TextureRect
-
+#picks the right picture off the card sheet
 const SHEET = preload("res://art/cards/poker_cards.png")
 const W := 48
 const H := 64

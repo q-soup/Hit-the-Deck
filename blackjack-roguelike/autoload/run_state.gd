@@ -1,5 +1,5 @@
 extends Node
-
+#autoload that holds everything for the current run (hp, chips, items, pause) so it carries between scenes
 signal hp_changed(hp, max_hp)
 # Notifies other parts of the game when the player's money changes.
 signal money_changed(money)
@@ -13,6 +13,7 @@ var stats: Dictionary = {}
 var current_state: State = State.PLAYING
 var current_floor := 1
 
+#sets up the custom cursor and gives every button the hand
 func _ready():
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_recalc()
@@ -20,7 +21,8 @@ func _ready():
 	get_tree().node_added.connect(func(n): #every button gets the hand, even ones made later
 		if n is BaseButton:
 			n.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND)
-	
+
+#esc/start toggles pause
 func _input(event: InputEvent):
 	if event.is_action_pressed("pause"):
 		if current_state == State.PLAYING:
@@ -28,7 +30,8 @@ func _input(event: InputEvent):
 		elif current_state == State.PAUSED:
 			set_paused(false)
 		get_viewport().set_input_as_handled()
-			
+
+#pauses the game and swaps to the pause music
 func set_paused(paused: bool):
 	if get_tree().current_scene.name != "Main": return #only pause during the actual game
 	current_state = State.PAUSED if paused else State.PLAYING
@@ -46,6 +49,7 @@ var deck: Array = [] #will change once someone finishes the card resource
 var beaten_bosses: Array[String] = []
 var flags: Array[String] = []
 
+#puts everything back to the start for a new run
 func reset_run():
 	max_hp = START_HP
 	hp = max_hp
@@ -59,7 +63,7 @@ func reset_run():
 	hp_changed.emit(hp, max_hp)
 	money_changed.emit(money)
 
-
+#lowers hp, never below 0
 func take_damage(amount):
 	hp = max(hp - amount, 0)
 	hp_changed.emit(hp, total_max_hp())
@@ -92,15 +96,17 @@ func spend_money(cost: int) -> bool:
 	money_changed.emit(money)
 	return true
 	
-	
+#recalculates stats whenever the inventory changes
 func _recalc() -> void:
 	stats = UpgradeDB.calc_stats(inventory)
 	inventory_changed.emit()
 
+#adds an item or drink and updates stats
 func add_item(id: String) -> void:
 	inventory.append(id)
 	_recalc()
 
+#how many drinks youre holding
 func drink_count() -> int:
 	var n := 0
 	for id in inventory:
@@ -108,12 +114,14 @@ func drink_count() -> int:
 			n += 1
 	return n
 
+#total drunk points from every drink
 func drunk_points() -> int:
 	var total := 0
 	for id in inventory:
 		total += UpgradeDB.ITEMS[id].get("drunk_points", 0)
 	return total
 
+#checks you have a free drink slot before buying a drink
 func can_add(id: String) -> bool:
 	if UpgradeDB.ITEMS[id].kind == "drink":
 		return drink_count() < stats.drink_slots

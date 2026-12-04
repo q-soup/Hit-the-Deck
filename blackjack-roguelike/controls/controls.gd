@@ -1,5 +1,5 @@
 extends CanvasLayer
-
+#controls screen, opens from the pause menu or title screen
 signal back_pressed
 
 # Called when the node enters the scene tree for the first time.
