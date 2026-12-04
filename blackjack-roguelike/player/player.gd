@@ -1,6 +1,6 @@
 extends CharacterBody2D
 
-
+#player movement and 8-direction walk animations
 const SPEED = 60.0 #changed from 300 cuz he was zoomin
 var screen_size
 var last_direction

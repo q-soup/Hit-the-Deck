@@ -1,5 +1,6 @@
 class_name DealerData
 extends RefCounted
+#a dealer's level, hp, damage and random items, scaled by floor
 
 const BASE_HP := 30
 const BASE_DMG := 8

@@ -1,7 +1,10 @@
 extends Node
 class_name Modifiers
+#covers the bartender shop and every drink
+#also calculates the stats for each drink so tha other scripts can use it without the shop being open.
 
 signal drink_purchased(drink_id: String, cost: int)
+#bartender speech bubble stuff, replace tooltip with bartender desc.
 @onready var bubble_text: Label = $SpeechBubble/Text
 const GREETING := "hi there! what would you like to drink today?"
 var talk: Tween
@@ -256,13 +259,15 @@ const DRINKS := {
 # DRINK LOOKUP 
 # ========================
 
+#price is based on rarity
 static func price_of(id: String) -> int:
 	if not DRINKS.has(id):
 		return 0
 	
 	var rarity: int = DRINKS[id].get("rarity", 1)
 	return PRICE_BY_RARITY.get(rarity, 0)
-	
+
+#every drink of a rarity
 static func ids_of(rarity: int = 0) -> Array[String]:
 	var result: Array[String] = []
 
@@ -272,7 +277,7 @@ static func ids_of(rarity: int = 0) -> Array[String]:
 
 	return result
 
-
+#pickes a rarity by weight, then a random drink from that rarity
 static func roll_item() -> String:
 	var total_weight := 0
 
@@ -291,7 +296,7 @@ static func roll_item() -> String:
 
 	return roll_item_of_quality(selected_rarity)
 
-
+#returns a random drink of a specified rarity
 static func roll_item_of_quality(rarity: int) -> String:
 	var available := ids_of(rarity)
 
@@ -300,7 +305,7 @@ static func roll_item_of_quality(rarity: int) -> String:
 
 	return available.pick_random()
 
-
+#rolls drink options, rerolls allowed
 static func roll_items(count: int) -> Array[String]:
 	var result: Array[String] = []
 
@@ -312,6 +317,7 @@ static func roll_items(count: int) -> Array[String]:
 
 	return result
 
+#rolls drinks with no repeats
 static func roll_unique_items(count: int) -> Array[String]:
 	var chosen: Array[String] = []
 	var max_attempts := 50
@@ -342,6 +348,7 @@ static var max_drinks: int = 1
 static var has_rolled: bool = false
 static var sold_slots: Array[bool] = [false, false, false]
 
+#sets up drinks slots, speech bubble, and bar music
 func _ready() -> void:
 	Music.push("bar")
 	var mc := get_tree().current_scene.get_node_or_null("MoneyCounter")
@@ -361,23 +368,28 @@ func _ready() -> void:
 		roll_new_drinks()
 	else:
 		refresh_ui()
+
+#back to casino, swap music, and unhide persistent chip counter
 func _exit_tree() -> void:
 	Music.pop()
 	var mc := get_tree().current_scene.get_node_or_null("MoneyCounter")
 	if mc:
 		mc.visible = true
 		
+#keep the chip count and buttons up to date
 func _on_money_changed(amount: int):
 	money_label.text = str(amount)
 	refresh_ui()
 	
+#clears bar for a new run
 static func reset_shop():
 	has_rolled = false
 	offered_ids.clear()
 	purchased_drinks.clear()
 	sold_slots = [false, false, false]
 	max_drinks = 1
-	
+
+#fills bar with w3 new drinks
 func roll_new_drinks() -> void:
 	offered_ids = roll_unique_items(3)
 	purchased_drinks.clear()
@@ -385,7 +397,8 @@ func roll_new_drinks() -> void:
 	max_drinks = 1
 	has_rolled = true
 	refresh_ui()
-	
+
+#updates names, prices, and icons
 func refresh_ui():
 	var limit_reached := purchased_drinks.size() >= max_drinks
 
@@ -414,7 +427,8 @@ func refresh_ui():
 				slot.icon = atlas
 			else:
 				slot.icon = base_tex
-	
+
+#buys drink if able
 func _on_slot_pressed(slot_index: int) -> void:
 	if purchased_drinks.size() >= max_drinks:
 		say("enjoy!" if purchased_drinks.size() < max_drinks else "enjoy! that's your limit for now")
@@ -437,12 +451,15 @@ func _on_slot_pressed(slot_index: int) -> void:
 	
 	refresh_ui()
 	drink_purchased.emit(chosen_drink_id, cost)
+
+#closes bar lmao
 func _on_back_pressed() -> void:
 	queue_free()
 # ========================
 # STAT CALCULATION
 # ========================
 
+#adds the drinks player owns on top of base stats
 static func calc_stats(inventory: Array[String]) -> Dictionary:
 	var result := BASE_STATS.duplicate(true)
 
@@ -488,6 +505,7 @@ static func calc_stats(inventory: Array[String]) -> Dictionary:
 
 	return result
 	
+#creates typewriter effect for bartender dialogue
 func say(line: String) -> void:
 	bubble_text.text = line
 	bubble_text.visible_ratio = 0.0
@@ -496,6 +514,7 @@ func say(line: String) -> void:
 	talk = create_tween() #typewriter effect
 	talk.tween_property(bubble_text, "visible_ratio", 1.0, line.length() * 0.02)
 
+#bartender explains whatever drink player hovers
 func _on_slot_hovered(i: int) -> void:
 	if sold_slots[i]:
 		say("that one's all gone, sorry!")

@@ -1,4 +1,5 @@
 extends Node
+#runs a fight: betting, dealing, payouts, damage, then tells main.gd who won
 
 signal finished(won: bool)
 
@@ -22,6 +23,7 @@ var can_exit_fight := false
 func _ready() -> void:
 	start_battle()
 
+#makes the ui, loads the dealer's stats and items, then starts betting
 func start_battle() -> void:
 	battle_ui = BATTLE_UI_SCENE.instantiate()
 	add_child(battle_ui)
@@ -43,20 +45,24 @@ func start_battle() -> void:
 	
 	begin_betting()
 
+#draw a card
 func _on_hit_pressed() -> void:
 	game.hit()
 	refresh_ui()
 
+#end your turn, dealer plays
 func _on_stand_pressed() -> void:
 	game.stand()
 	refresh_ui()
 	
+#ends the fight if someone's at 0, otherwise next bet
 func _on_next_round_pressed() -> void:
 	if boss_hp == 0 or RunState.hp == 0:
 		finished.emit(boss_hp == 0)
 		return
 	begin_betting()
 
+#clears the table and shows the bet ui
 func begin_betting() -> void:
 	can_exit_fight = true
 	shown_player = 0
@@ -69,6 +75,7 @@ func begin_betting() -> void:
 	battle_ui.set_hp(RunState.hp, boss_hp)
 	battle_ui.show_betting(RunState.money)
 
+#takes the bet and deals the hand
 func _on_deal_pressed(bet: int) -> void:
 	can_exit_fight = false
 	current_bet = mini(bet, RunState.money)
@@ -78,6 +85,7 @@ func _on_deal_pressed(bet: int) -> void:
 	game.start_round()
 	refresh_ui()
 
+#pays out chips, deals damage both ways, applies item effects
 func _on_round_ended(result: String, message: String) -> void:
 	var s: Dictionary = RunState.stats
 	match result:
@@ -138,10 +146,3 @@ func refresh_ui() -> void:
 		dealer_shown = game.dealer_hand
 	battle_ui.set_totals(game.hand_value(dealer_shown), game.hand_value(game.player_hand))
 	battle_ui.set_deck_count(game.deck.size())
-
-# unused - Turns "KH" into "K♥" 
-"""func pretty(card: String) -> String:
-	var rank: String = card.substr(0, card.length() - 1)
-	var suit: String = card.substr(card.length() - 1)
-	var symbols := {"H": "♥", "D": "♦", "C": "♣", "S": "♠"}
-	return rank + symbols[suit]"""

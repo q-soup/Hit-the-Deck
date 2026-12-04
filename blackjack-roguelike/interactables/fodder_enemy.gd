@@ -1,5 +1,5 @@
 extends CharacterBody2D
-
+#regular enemy on the floor, weaker than a boss with no dealer items
 @onready var animated_sprite = $AnimatedSprite2D
 var defeated := false
 @export var max_hp := 20 #set per enemy in the inspector

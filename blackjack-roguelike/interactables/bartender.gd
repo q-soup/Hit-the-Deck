@@ -1,5 +1,5 @@
 extends CharacterBody2D
-
+#bartender npc on the casino floor, opens the drink shop when you talk to him
 const BARTENDER_SCENE: PackedScene = preload("res://interactables/bartender_scene.tscn")
 
 func _ready():

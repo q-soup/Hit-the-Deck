@@ -1,5 +1,5 @@
 extends CanvasLayer
-
+#everything player sees in a fight: cards, hp bars, portraits, betting popup and animations
 signal deal_pressed(bet: int)
 
 const CARD_SCENE: PackedScene = preload("res://Battle layer/cards.tscn")
@@ -56,7 +56,6 @@ signal stand_pressed
 signal next_round_pressed
 
 func _ready() -> void:
-	_build_bet_popup()
 	bet_button.pressed.connect(_open_bet_popup)
 	
 	hit_button.pressed.connect(func(): hit_pressed.emit())

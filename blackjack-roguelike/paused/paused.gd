@@ -1,5 +1,5 @@
 extends CanvasLayer
-
+#pause menu: resume, controls, and quit to title (with a confirm)
 const CONTROLS_SCENE = preload("res://controls/controls.tscn")
 
 @onready var quit_confirm_panel: Control = $QuitConfirmPanel

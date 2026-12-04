@@ -1,5 +1,5 @@
 extends Node
-
+#every power-up, dealer item and drink, plus rarity, prices and the stat math
 const QUALITY_WEIGHT := {1: 60, 2: 25, 3: 10, 4: 5}
 const QUALITY_NAME := {1: "Common", 2: "Uncommon", 3: "Rare", 4: "Legendary"}
 const QUALITY_COLOR := {1: Color("c0cbdc"), 2: Color("63c74d"), 3: Color("0099db"), 4: Color("fee761")} #fortnite solved this for us lmao
@@ -217,10 +217,11 @@ const ITEMS := {
 			"desc": "Gain +2 damage, +10 maximum HP, and +1 drink slot",
 		},
 }
-
+#price from rarity unless the item sets its own
 func price_of(id: String) -> int:
 	return ITEMS[id].get("price", PRICE_BY_QUALITY[ITEMS[id].quality])
 
+#every item of a kind/rarity, "upgrade" means passives + actives
 func ids_of(kind: String, quality := 0) -> Array:
 	var out: Array = []
 	for id in ITEMS:
