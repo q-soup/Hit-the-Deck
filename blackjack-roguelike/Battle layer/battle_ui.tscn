@@ -4,6 +4,7 @@
 [ext_resource type="Theme" uid="uid://cgmqgsuykmjt1" path="res://art/ui/game_theme.tres" id="2_sw1gg"]
 [ext_resource type="Texture2D" uid="uid://b8x1kjslg6mn1" path="res://art/cards/Deck of cards ( full cards ).png" id="3_qhm6w"]
 [ext_resource type="Texture2D" uid="uid://cx6cffjwu3th4" path="res://art/ui/ui_sheet.png" id="4_3lxov"]
+[ext_resource type="Texture2D" uid="uid://daop1ml1b3ly4" path="res://art/ui/space_key.png" id="4_ppxi5"]
 [ext_resource type="Texture2D" uid="uid://2p2jnrgs7fnb" path="res://art/cards/fiches addon (Poker Cards).png" id="5_a2hso"]
 [ext_resource type="StyleBox" uid="uid://bw3c6m0xidix6" path="res://art/ui/brass_button.tres" id="6_l23rs"]
 [ext_resource type="Texture2D" uid="uid://bilpwgkifbsrs" path="res://art/ui/chip_icon.tres" id="7_ik16v"]
@@ -314,21 +315,18 @@ patch_margin_top = 7
 patch_margin_right = 7
 patch_margin_bottom = 7
 
-[node name="␣" type="Label" parent="Root/NextRoundButton/␣Hint" unique_id=113171314]
+[node name="␣" type="TextureRect" parent="Root/NextRoundButton/␣Hint" unique_id=2101524213]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = 1.0
-offset_top = -8.0
-offset_right = 1.0
-offset_bottom = -5.0
+offset_right = -1.0
+offset_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_colors/font_color = Color(0.101960786, 0.15686275, 0.34509805, 1)
-text = "␣"
-horizontal_alignment = 1
-vertical_alignment = 1
+texture = ExtResource("4_ppxi5")
+stretch_mode = 5
 
 [node name="EHint" type="NinePatchRect" parent="Root" unique_id=208391068]
 layout_mode = 0

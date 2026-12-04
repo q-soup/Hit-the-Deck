@@ -302,13 +302,13 @@ func _refresh_bet_ui() -> void:
 	bet_button.text = "Bet %d" % bet
 	deal_button.disabled = bet < 1 and max_bet >= 1
 
-func show_betting(money: int) -> void:
+func show_betting(money: int, can_exit := true) -> void:
 	max_bet = money
 	bet = mini(bet, money)
 	_refresh_bet_ui()
 	wager.show()
 	banner_label.text = "PLACE YOUR BET"
-	$Root/ExitHint.show()
+	$Root/ExitHint.visible = can_exit
 	pop_banner()
 	bet_button.pivot_offset = bet_button.size / 2
 	if bet_pulse:
