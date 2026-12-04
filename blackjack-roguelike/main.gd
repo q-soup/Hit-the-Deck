@@ -73,16 +73,18 @@ func _on_battle_finished(won: bool) -> void:
 			get_tree().change_scene_to_file("res://game over screen/game_over_screen.tscn")
 		return
 	if won:
+		RunState.earn_money(enemy.get("reward") if enemy.get("reward") != null else 0) #bosses dont have one yet
 		enemy.on_defeated()
 	else:
 		enemy.on_lost()
 		RunState.reset_run()
 	
 
-func _unhandled_input(event: InputEvent) -> void:
+"""func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and event.keycode == KEY_F1:
 		RunState.earn_money(100)   # TEMP: testing only
-		#unusued for right now
+		"""#unusued for right now
+		
 """func open_bartender():
 	if bartender != null or shop != null or battle != null:
 		return
