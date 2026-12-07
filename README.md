@@ -18,17 +18,22 @@ Made for CSE2410 at Florida Tech by Jude-Anne Forsythe, James Wells, Jules Siege
 
 ### Running the Tests
 
-The regression suite runs 67 checks across 10 scenarios, including blackjack rules, combat, shops, inventory, menus, victory and defeat, and leaving a fight. It runs Godot headless, so no game window opens.
+The regression suite runs **115 checks across 16 scenarios**. It includes unit tests for blackjack rules and run state, integration tests for shops and combat, and two end-to-end tests that play through the final boss to victory or defeat and verify that retrying resets the run.
 
 1. Install Python 3.9 or newer and Godot 4.7.2.
-2. Open `blackjack-roguelike/project.godot` in Godot once and let the project assets finish importing.
-3. Open a terminal in the repository root, the `Hit-the-Deck` folder containing `blackjack-roguelike`.
-4. Run the command for your operating system.
+2. Open `blackjack-roguelike/project.godot` in Godot and let the assets finish importing.
+3. Open a terminal in the repository root and run the command for your operating system.
 
 **Windows (PowerShell)**
 
 ```powershell
 py blackjack-roguelike/tests/regression/run.py
+```
+
+If Windows cannot find Godot, pass the full path to your Godot executable. Replace the example path with the location of your `.exe`.
+
+```powershell
+py blackjack-roguelike/tests/regression/run.py --godot "C:\Tools\Godot\Godot.exe"
 ```
 
 **macOS or Linux**
@@ -37,13 +42,11 @@ py blackjack-roguelike/tests/regression/run.py
 python3 blackjack-roguelike/tests/regression/run.py
 ```
 
-If the runner reports `Cannot launch Godot`, pass the full path to your Godot executable with `--godot`. For example, on Windows, replace the path below with the location of your own `.exe`:
+The suite runs headless, so no game window opens. To run only one group, append `--group unit`, `--group integration`, or `--group e2e`.
 
-```powershell
-py blackjack-roguelike/tests/regression/run.py --godot "C:\Tools\Godot\Godot.exe"
-```
+A successful full run ends with `16/16 scenarios passed (115 passing checks)` and `Failed scenarios: none`. If a scenario fails, the runner prints the failed check or Godot error.
 
-A successful run ends with `Failed scenarios: none`. If a scenario fails, check its output for the failed expectation or Godot error.
+See the [requirement coverage table and manual playtest checklist](blackjack-roguelike/tests/regression/README.md) for details.
 
 ### Credits
 #### Art:
