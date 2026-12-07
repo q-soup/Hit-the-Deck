@@ -148,15 +148,24 @@ func test_shop() -> void:
 func test_bar() -> void:
 	var main = mount("res://main.tscn")
 	var bartender = get_tree().get_first_node_in_group("bartender")
+	Modifiers.offered_ids.assign(["sunrise_mimosa", "captains_reserve", "dockside_cider"])
+	Modifiers.has_rolled = true
 	bartender.get_node("Interactable").trigger_interaction()
 	var bar = bartender.get_child(-1)
+	check(bar.name_labels[0].text == "Sunrise Mimosa" and bar.price_labels[0].text == "5 Chips",
+		"bartender displays the stocked drink and its price")
 	var id: String = Modifiers.offered_ids[0]
 	var price := Modifiers.price_of(id)
 	bar.slots[0].pressed.emit()
 	check(id in RunState.inventory and RunState.money == 500 - price and bar.slots[0].disabled, "bartender sells displayed drink once")
+	bar.slots[1].pressed.emit()
+	check(RunState.inventory == [id] and RunState.money == 500 - price, "drink limit blocks another sale")
 	bar._on_back_pressed()
 	await get_tree().process_frame
 	check(not is_instance_valid(bar) and main.money_counter.visible, "leaving bartender restores HUD")
+	bartender.get_node("Interactable").trigger_interaction()
+	bar = bartender.get_child(-1)
+	check(bar.slots[0].disabled and Modifiers.offered_ids[0] == id, "reopening bar preserves sold stock")
 
 func start_enemy(group: String):
 	var main = mount("res://main.tscn")
@@ -167,8 +176,7 @@ func start_enemy(group: String):
 
 # Draws pop from the back: player, dealer, player, dealer, then hits.
 func deal(battle, cards: Array, amount: int) -> void:
-	battle.game.deck.assign(cards)
-	battle.game.deck.reverse()
+	set_draw_order(battle.game, cards)
 	var ui = battle.battle_ui
 	ui.bet_button.pressed.emit()
 	check(ui.bet_popup.visible, "Bet opens popup")
@@ -276,3 +284,169 @@ func test_exit_match() -> void:
 	battle.battle_ui.stand_button.pressed.emit()
 	press_r()
 	check(main.battle == battle and not battle.battle_ui.get_node("Root/ExitHint").visible, "terminal win must complete normally")
+
+func test_round_edges() -> void:
+	var game = preload("res://BlackJack/BlackJack.gd").new()
+	add_child(game)
+	var outcomes: Array[String] = []
+	game.round_ended.connect(func(result, _message): outcomes.append(result))
+
+	# Player opens with 21. Dealer has a hard 17 and must leave the spare card.
+	set_draw_order(game, ["AS", "9C", "KD", "8H", "2D"])
+	game.start_round()
+	check(game.round_over and outcomes == ["win"], "opening 21 resolves exactly once")
+	check(game.dealer_hand.size() == 2 and game.deck == ["2D"], "dealer stands on hard 17")
+	game.stand()
+	game.hit()
+	check(outcomes.size() == 1, "settled hand cannot emit another result")
+
+	set_draw_order(game, ["9H", "8C", "8D", "8H", "KD"])
+	game.start_round()
+	check(not game.round_over and game.outcome.is_empty(), "next deal clears completed round state")
+	game.stand()
+	check(game.outcome == "win" and game.hand_value(game.dealer_hand) == 26, "dealer bust awards win")
+
+	set_draw_order(game, ["AH", "9C", "5D", "8H", "KS", "4C"])
+	game.start_round()
+	game.hit()
+	check(not game.round_over and game.hand_value(game.player_hand) == 16, "hit reduces ace and hand stays open")
+	game.hit()
+	check(not game.round_over and game.hand_value(game.player_hand) == 20, "legal hit below target keeps the turn")
+	game.stand()
+	check(outcomes == ["win", "win", "win"], "standing settles the third hand once")
+
+	set_draw_order(game, ["10H", "AC", "6D", "KH", "5C"])
+	game.start_round()
+	game.hit()
+	check(game.round_over and game.outcome == "push", "hitting exactly 21 auto-stands and ties dealer 21")
+
+
+func test_inventory_stats() -> void:
+	var offers := Modifiers.roll_unique_items(3)
+	var distinct := {}
+	for id in offers:
+		distinct[id] = true
+	check(offers.size() == 3 and distinct.size() == 3, "bartender stock generator returns three distinct drinks")
+	var stats := UpgradeDB.calc_stats(["padded_vest", "padded_vest", "captains_reserve"])
+	check(stats.armor == 5, "stacked vests and reserve add armor")
+	check(stats.max_hp == 10 and stats.drink_slots == 2, "reserve increases max HP and drink capacity")
+	RunState.add_item("captains_reserve")
+	check(RunState.total_max_hp() == 110 and RunState.drunk_level() == "Buzzed", "reserve applies stats to run")
+	check(RunState.can_add("sunrise_mimosa"), "reserve opens another drink slot")
+	RunState.add_item("sunrise_mimosa")
+	check(RunState.drunk_level() == "Drunk" and not RunState.can_add("sunrise_mimosa"), "two drinks fill expanded capacity")
+	check(RunState.can_add("padded_vest"), "drink capacity does not block gear")
+
+	var balances: Array[int] = []
+	RunState.money_changed.connect(func(amount): balances.append(amount))
+	RunState.earn_money(-5)
+	RunState.earn_money(5)
+	RunState.spend_money(6)
+	check(balances == [505, 499], "economy signals emit updated balance for valid transactions")
+	RunState.reset_run()
+	check(balances == [505, 499, 500] and RunState.total_max_hp() == 100, "reset publishes starting balance and clears bonus max HP")
+
+
+func test_wager_limits() -> void:
+	var main = start_enemy("fodder_enemy")
+	var battle = main.battle
+	var ui = battle.battle_ui
+	ui.bet_button.pressed.emit()
+	check(ui.deal_button.disabled, "zero bet is disabled when chips are available")
+	ui.bet_slider.value = 1000
+	check(ui.bet_slider.value == 500 and not ui.deal_button.disabled, "slider caps bet at wallet balance")
+	set_draw_order(battle.game, ["10H", "9S", "6D", "8C", "KS"])
+	ui.deal_button.pressed.emit()
+	check(RunState.money == 0 and battle.current_bet == 500, "all-in deal spends exact balance")
+	ui.hit_button.pressed.emit()
+	check(RunState.money == 0, "bust earns no ordinary payout")
+	ui.next_round_button.pressed.emit()
+	ui.bet_button.pressed.emit()
+	check(ui.bet_slider.max_value == 0 and not ui.deal_button.disabled, "empty wallet can still deal a zero-chip hand")
+	set_draw_order(battle.game, ["KH", "9S", "QD", "8C"])
+	ui.deal_button.pressed.emit()
+	var hp: int = battle.boss_hp
+	ui.stand_button.pressed.emit()
+	check(battle.boss_hp < hp and RunState.money == 0, "zero-chip win damages enemy without creating chips")
+
+
+func test_combat_upgrades() -> void:
+	var main = start_enemy("fodder_enemy")
+	var battle = main.battle
+	RunState.add_item("aim_24")
+	RunState.add_item("soft_touch")
+	RunState.add_item("sharp_cards")
+	var hp: int = battle.boss_hp
+	deal(battle, ["KH", "8S", "QD", "7C", "4H"], 10)
+	check(battle.game.target == 24 and battle.game.dealer_stand == 15, "deal picks up equipped rule modifiers")
+	battle.battle_ui.hit_button.pressed.emit()
+	check(battle.game.outcome == "win" and battle.game.dealer_hand.size() == 2, "24 auto-stands and modified dealer holds 15")
+	check(battle.boss_hp == maxi(0, hp - 11), "damage upgrade applies to the real battle")
+	check(main.money_label.text == "510", "battle payout updates casino HUD")
+
+
+func set_draw_order(game, cards: Array) -> void:
+	game.deck.assign(cards)
+	game.deck.reverse()
+
+
+func test_run_victory() -> void:
+	await play_boss_run(true)
+
+
+func test_run_defeat() -> void:
+	await play_boss_run(false)
+
+
+# Use the real scene transitions and Input Map. Warping avoids a map-specific walk,
+# but physics must still detect the player before the interact action can open a fight.
+func play_boss_run(won: bool) -> void:
+	var menu = mount(TITLE)
+	menu.start_button.pressed.emit()
+	await get_tree().scene_changed
+	var main = get_tree().current_scene
+	var enemy = get_tree().get_first_node_in_group("boss")
+	var area = enemy.get_node("Interactable")
+	var player = get_tree().get_first_node_in_group("player")
+	player.global_position = area.global_position
+	for frame in range(8):
+		if area.player_in_range:
+			break
+		await get_tree().physics_frame
+	check(area.player_in_range and area.prompt.visible, "physics shows prompt at the final boss")
+	Input.action_press("interact")
+	await get_tree().create_timer(0.05).timeout
+	Input.action_release("interact")
+	check(main.current_boss == enemy and main.battle != null, "interaction action opens real boss battle")
+	if main.battle == null:
+		return
+
+	var battle = main.battle
+	var ui = battle.battle_ui
+	check(battle.boss_hp == enemy.dealer.max_hp and RunState.hp == 100, "both combatants begin at full HP")
+	var cards := ["KH", "9S", "QD", "8C"] if won else ["10H", "9S", "6D", "8C", "KS"]
+	var rounds := 0
+	while RunState.hp > 0 and battle.boss_hp > 0 and rounds < 1000:
+		set_draw_order(battle.game, cards)
+		ui.bet_button.pressed.emit()
+		ui.bet_slider.value = 10
+		ui.deal_button.pressed.emit()
+		if won:
+			ui.stand_button.pressed.emit()
+		else:
+			ui.hit_button.pressed.emit()
+		rounds += 1
+		if RunState.hp > 0 and battle.boss_hp > 0:
+			ui.next_round_button.pressed.emit()
+	var reached_ending: bool = battle.boss_hp == 0 if won else RunState.hp == 0
+	check(reached_ending and rounds > 1, "consecutive settled hands reach the expected ending")
+	if not reached_ending:
+		return
+	ui.next_round_button.pressed.emit()
+	await get_tree().scene_changed
+	var screen = get_tree().current_scene
+	check(screen.scene_file_path == (WIN if won else LOSS), "production route opens the correct ending")
+	screen.get_node("Button").pressed.emit()
+	await get_tree().scene_changed
+	check(get_tree().current_scene.scene_file_path == TITLE, "retry returns to title")
+	check(RunState.hp == 100 and RunState.money == 500 and RunState.inventory.is_empty(), "retry resets run resources")

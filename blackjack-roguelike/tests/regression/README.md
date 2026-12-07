@@ -1,20 +1,46 @@
-# Hit the Deck regression suite
+# Hit the Deck milestone 5 testing
 
-Copy the regression folder into blackjack-roguelike/tests. Open the project in Godot 4.7.2 once and let the asset import finish. Install Python 3.9+ if needed. From the repository root on Windows, run:
+Follow the setup under [Running the Tests](../../../README.md#running-the-tests). From the repository root, run:
 
-    py blackjack-roguelike/tests/regression/run.py
+```powershell
+py blackjack-roguelike/tests/regression/run.py
+```
 
-If Godot is not on PATH, supply the actual executable path:
+Use `python3` on macOS or Linux. Pass `--godot PATH` to select the engine executable. Add `--group unit`, `--group integration`, or `--group e2e` to run a subset. The default includes the R-to-retreat scenarios. Use `--main-snapshot` only for historical versions that predate retreat.
 
-    py blackjack-roguelike/tests/regression/run.py --godot "C:\Tools\Godot\Godot.exe"
+## Testing strategy
 
-On macOS/Linux use python3 instead of py. The runner starts a fresh headless game per scenario. A failed assertion, missing completion marker, timeout, or engine error produces a nonzero exit code. Read the first ERROR or FAIL line in a failing scenario for the cause. Multiple scenes can report the same startup defect.
+The Python runner launches a fresh Godot 4.7.2 headless process per scenario. The GDScript suite checks outcomes and exits with a failure code when a check fails. The runner also fails on an engine error, missing success marker, or a 30-second timeout.
 
-The default suite targets the expected game after the pending PRs, including R to exit. To compare an older branch without that feature, append --main-snapshot. This omits only the exit scenario. Fixed decks use draw order and exercise the real betting, hit, stand, and next-round buttons. End-screen cases set one combatant near defeat to avoid grinding through hands.
+Unit tests isolate blackjack rules, run state, dealer data generation, and upgrade calculations. Integration tests load production scenes and inspect state changes from button signals and input events. The two end-to-end runs start at the title, use the casino's physics detection and interact action, settle a series of hands against the actual final boss at full starting health, and reach victory or defeat before retrying.
 
-Scenarios cover deck and ace rules, economy and reset, upgrades and dealer generation, menus and pause, movement and prompts, inventory, shop and bartender purchases, battle settlement, final victory/loss and retry, and retreat. Tests use button signals for most menu actions. They do not establish that artwork, pointer hit areas, or audio sound correct.
+Fixed card sequences and fixed bartender stock are test fixtures. A seed stabilizes other random choices, and music playback is disabled for headless testing. The tests use the game's blackjack engine, battle controller, and scenes directly. The two shorter ending integration tests put a combatant near defeat to isolate the screen transition. The full runs use ordinary combat damage to reach their endings and reposition the player beside the boss to keep traversal independent of the map layout. Most GUI actions emit production button signals, so physical clicks and controller focus are covered by manual playtesting.
 
-Manual checks before a release:
-- At 1280×720 and again in a resized window, confirm the betting banner, exit hint, chip counter and buttons are readable and clickable.
-- Use keyboard and controller to navigate menus, move, hit, stand and continue. Check focus after closing an overlay.
-- Listen for the casino track to resume after shopping, visiting the bar or leaving a fight.
+The expanded cases were written against existing game behavior as regression tests. Any claim about test-driven development earlier in the semester needs the team's confirmation.
+
+## Requirements and coverage
+
+This table uses the shipped README and game as its requirements baseline. Match these rows to the IDs and wording in the team's previous milestone before using the table in the final report.
+
+| Major requirement | Automated scenarios | What is verified |
+| --- | --- | --- |
+| Start a fresh run and open menus | `navigation`, `run_victory`, `run_defeat` | Start loads the casino and resets chips. Controls and credits open and close. |
+| Move, interact, pause, and resume | `floor`, `navigation`, `run_victory`, `run_defeat` | Movement changes position. Approaching the boss reveals the prompt. Interact launches combat. Pause and resume update the tree. |
+| Deal and play blackjack | `rules`, `round_edges`, `combat` | Deck uniqueness and refill, ace handling, dealer soft and hard 17, dealer and player busts, ties, automatic stand at the target, and one settlement per hand. |
+| Wager chips and maintain the HUD | `state`, `inventory_stats`, `combat`, `wager_limits`, `combat_upgrades` | Valid transactions update balances and emit signals. All-in, empty-wallet, win, push, and loss paths are exercised. The HUD receives combat payout updates. |
+| Buy upgrades and drinks | `shop`, `bar`, `inventory_stats` | Purchases charge the displayed price, grant inventory, enforce affordability or capacity, and update sold state. The slot reroll refreshes stock for a fee. |
+| View items and apply combat modifiers | `floor`, `inventory_stats`, `combat`, `combat_upgrades`, `state` | Inventory displays acquired gear. Item stats stack and affect armor, damage, drink capacity, max HP, the player target, and the dealer stand threshold. Dealer loadouts respect their generated budget. |
+| Defeat regular enemies or retreat | `combat`, `exit_match` | Defeated enemies stay defeated. R works before betting and after nonterminal settlement, preserves earned chips, and is blocked during active and terminal hands. |
+| Reach victory or defeat and retry | `win`, `loss`, `run_victory`, `run_defeat` | Real combat can reach either ending. Retry returns to the title with reset health, chips, and inventory. |
+
+## Manual playtest checklist
+
+Run in the regular Godot window and record date, tester, input device, result, and any defects for each completed check.
+
+- Start at the title and navigate the casino without debug shortcuts. Check walls, movement in each direction, and whether interaction prompts are easy to read.
+- Use the mouse and keyboard or controller to bet, hit, stand, continue, and close overlays. Check button click areas and focus when menus reopen.
+- Read the hand totals, chip counter, inventory, prices, and retreat hint at the default window size and in a resized window.
+- Play several hands with shuffled cards. Check perceived difficulty, shop pricing, and how clearly the game explains wins, ties, losses, and drink effects.
+- Listen for music transitions when entering and leaving the shop, bar, and fights. Check pause and resume during regular play.
+
+The project-board and contributor screenshots and the dated meeting log are separate final-report evidence.
