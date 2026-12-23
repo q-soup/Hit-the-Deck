@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  GODOT_VERSION: 4.7.2-stable
+
+
+jobs:
+  tests:
+    name: Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v7
+
+      - name: Install Godot
+        run: |
+          FILE="Godot_v${GODOT_VERSION}_linux.x86_64"
+          curl -fsSL -o godot.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/${FILE}.zip"
+          unzip -q godot.zip -d "$RUNNER_TEMP"
+          sudo mv "$RUNNER_TEMP/$FILE" /usr/local/bin/godot
+          godot --version
+
+      - name: Import assets
+        run: godot --headless --path blackjack-roguelike --import
+
+      - name: Run the tests
+        run: python3 blackjack-roguelike/tests/regression/run.py
