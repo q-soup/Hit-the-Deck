@@ -5,6 +5,7 @@ const WIN := "res://win screen/win_screen.tscn"
 const LOSS := "res://game over screen/game_over_screen.tscn"
 var failures := 0
 var checks := 0
+var start_money: int = RunState.START_MONEY
 
 func _ready() -> void:
 	call_deferred("run_case")
@@ -57,8 +58,8 @@ func test_rules() -> void:
 	check(game.dealer_hand == dealt and game.player_hand.size() == 2, "closed hand ignores further moves")
 
 func test_state() -> void:
-	check(not RunState.spend_money(-1) and not RunState.spend_money(501) and RunState.money == 500, "reject invalid spending")
-	check(RunState.spend_money(500) and RunState.money == 0, "spend exact balance")
+	check(not RunState.spend_money(-1) and not RunState.spend_money(start_money + 1) and RunState.money == start_money, "reject invalid spending")
+	check(RunState.spend_money(start_money) and RunState.money == 0, "spend exact balance")
 	RunState.take_damage(999)
 	check(RunState.hp == 0, "HP floors at zero")
 	RunState.add_item("sunrise_mimosa")
@@ -67,7 +68,7 @@ func test_state() -> void:
 	RunState.flags.append("visited")
 	RunState.current_floor = 3
 	RunState.reset_run()
-	check(RunState.hp == 100 and RunState.money == 500 and RunState.current_floor == 1, "fresh run resources")
+	check(RunState.hp == 100 and RunState.money == start_money and RunState.current_floor == 1, "fresh run resources")
 	check(RunState.inventory.is_empty() and RunState.flags.is_empty() and RunState.drunk_level() == "Sober", "clear prior run effects")
 	for floor_number in [1, 2, 3]:
 		var limits := DealerData.level_range_for_floor(floor_number)
@@ -95,7 +96,7 @@ func test_navigation() -> void:
 	RunState.spend_money(100)
 	menu.start_button.pressed.emit()
 	await get_tree().scene_changed
-	check(get_tree().current_scene.scene_file_path == "res://main.tscn" and RunState.money == 500, "Start opens fresh casino")
+	check(get_tree().current_scene.scene_file_path == "res://main.tscn" and RunState.money == start_money, "Start opens fresh casino")
 	RunState.set_paused(true)
 	check(get_tree().paused, "pause in casino")
 	get_tree().current_scene.get_node("paused/Control/VBoxContainer/resume").pressed.emit()
@@ -133,12 +134,12 @@ func test_shop() -> void:
 	var price := UpgradeDB.price_of(item)
 	var buy = shop.slots[0].get_node("Buy")
 	buy.pressed.emit()
-	check(RunState.money == 500 - price and RunState.inventory == [item], "purchase grants item and charges listed price")
+	check(RunState.money == start_money - price and RunState.inventory == [item], "purchase grants item and charges listed price")
 	buy.pressed.emit()
-	check(buy.disabled and RunState.inventory.size() == 1 and RunState.money == 500 - price, "sold slot cannot charge twice")
+	check(buy.disabled and RunState.inventory.size() == 1 and RunState.money == start_money - price, "sold slot cannot charge twice")
 	shop.reroll_button.pressed.emit()
 	await get_tree().create_timer(0.2).timeout
-	check(not shop.sold[0] and RunState.money == 500 - price - 2, "reroll refreshes stock and costs two")
+	check(not shop.sold[0] and RunState.money == start_money - price - 2, "reroll refreshes stock and costs two")
 	RunState.spend_money(RunState.money)
 	check(shop.reroll_button.disabled and buy.disabled, "empty wallet disables purchases")
 	shop.close_button.pressed.emit()
@@ -157,9 +158,9 @@ func test_bar() -> void:
 	var id: String = Modifiers.offered_ids[0]
 	var price := Modifiers.price_of(id)
 	bar.slots[0].pressed.emit()
-	check(id in RunState.inventory and RunState.money == 500 - price and bar.slots[0].disabled, "bartender sells displayed drink once")
+	check(id in RunState.inventory and RunState.money == start_money - price and bar.slots[0].disabled, "bartender sells displayed drink once")
 	bar.slots[1].pressed.emit()
-	check(RunState.inventory == [id] and RunState.money == 500 - price, "drink limit blocks another sale")
+	check(RunState.inventory == [id] and RunState.money == start_money - price, "drink limit blocks another sale")
 	bar._on_back_pressed()
 	await get_tree().process_frame
 	check(not is_instance_valid(bar) and main.money_counter.visible, "leaving bartender restores HUD")
@@ -189,18 +190,18 @@ func test_combat() -> void:
 	var enemy = main.current_boss
 	var health: int = battle.boss_hp
 	deal(battle, ["KH","9S","QD","8C"], 10)
-	check(RunState.money == 490, "wager charged at deal")
+	check(RunState.money == start_money - 10, "wager charged at deal")
 	battle.battle_ui.stand_button.pressed.emit()
-	check(RunState.money == 510 and battle.boss_hp == health - 10, "win settles payout and enemy damage")
+	check(RunState.money == start_money + 10 and battle.boss_hp == health - 10, "win settles payout and enemy damage")
 	battle.battle_ui.next_round_button.pressed.emit()
 	deal(battle, ["10H","9S","7D","8C"], 10)
 	battle.battle_ui.stand_button.pressed.emit()
-	check(RunState.money == 510 and RunState.hp == 100, "push returns stake without player damage")
+	check(RunState.money == start_money + 10 and RunState.hp == 100, "push returns stake without player damage")
 	RunState.add_item("padded_vest")
 	battle.battle_ui.next_round_button.pressed.emit()
 	deal(battle, ["10H","9S","6D","8C","KS"], 10)
 	battle.battle_ui.hit_button.pressed.emit()
-	check(RunState.money == 500 and RunState.hp == 100 - maxi(1, enemy.damage - 2), "bust loses stake and armor reduces damage")
+	check(RunState.money == start_money and RunState.hp == 100 - maxi(1, enemy.damage - 2), "bust loses stake and armor reduces damage")
 	battle.battle_ui.next_round_button.pressed.emit()
 	battle.boss_hp = 1
 	deal(battle, ["KH","9S","QD","8C"], 10)
@@ -210,6 +211,7 @@ func test_combat() -> void:
 	check(main.battle == null and enemy.defeated and main.world.can_process(), "defeated fodder releases floor")
 	enemy.interact()
 	check(main.battle == null, "defeated enemy cannot restart combat")
+	check(RunState.money == start_money + 10 + enemy.reward, "defeated fodder pays its reward")
 
 func test_win() -> void:
 	await ending(true)
@@ -235,7 +237,7 @@ func ending(won: bool) -> void:
 	check(screen.scene_file_path == (WIN if won else LOSS), "correct final outcome screen")
 	screen.get_node("Button").pressed.emit()
 	await get_tree().scene_changed
-	check(get_tree().current_scene.scene_file_path == TITLE and RunState.money == 500 and RunState.hp == 100, "retry restores title and fresh resources")
+	check(get_tree().current_scene.scene_file_path == TITLE and RunState.money == start_money and RunState.hp == 100, "retry restores title and fresh resources")
 
 func press_r() -> void:
 	var key := InputEventKey.new()
@@ -255,7 +257,7 @@ func test_exit_match() -> void:
 	main.battle.battle_ui.bet_button.pressed.emit()
 	press_r()
 	await get_tree().process_frame
-	check(main.battle == null and not enemy.defeated and RunState.money == 500 and main.world.can_process(), "R cancels boss before wager")
+	check(main.battle == null and not enemy.defeated and RunState.money == start_money and main.world.can_process(), "R cancels boss before wager")
 	enemy.interact()
 	check(main.current_boss == enemy and main.battle != null, "boss can be challenged again")
 	press_r()
@@ -265,18 +267,18 @@ func test_exit_match() -> void:
 	var battle = main.battle
 	deal(battle, ["KH","9S","QD","8C"], 10)
 	press_r()
-	check(main.battle == battle and RunState.money == 490, "R blocked during active hand")
+	check(main.battle == battle and RunState.money == start_money - 10, "R blocked during active hand")
 	battle.battle_ui.stand_button.pressed.emit()
-	check(battle.battle_ui.get_node("Root/ExitHint").visible, "settled hand displays exit hint")
+	check(not battle.battle_ui.get_node("Root/ExitHint").visible, "settled hand hides exit hint")
 	press_r()
 	await get_tree().process_frame
-	check(main.battle == null and not fodder.defeated and RunState.money == 510 and main.world.can_process(), "R preserves settled rewards and enemy")
+	check(main.battle == battle, "R blocked after the first hand settles")
 
-	fodder.interact()
-	battle = main.battle
-	deal(battle, ["KH","9S","QD","8C"], 10)
-	battle.battle_ui.stand_button.pressed.emit()
 	battle.battle_ui.next_round_button.pressed.emit()
+	check(not battle.battle_ui.get_node("Root/ExitHint").visible, "later bets hide exit hint")
+	press_r()
+	await get_tree().process_frame
+	check(main.battle == battle and RunState.money == start_money + 10, "R blocked before later bets")
 	battle.boss_hp = 1
 	deal(battle, ["KH","9S","QD","8C"], 10)
 	press_r()
@@ -342,9 +344,9 @@ func test_inventory_stats() -> void:
 	RunState.earn_money(-5)
 	RunState.earn_money(5)
 	RunState.spend_money(6)
-	check(balances == [505, 499], "economy signals emit updated balance for valid transactions")
+	check(balances == [start_money + 5, start_money - 1], "economy signals emit updated balance for valid transactions")
 	RunState.reset_run()
-	check(balances == [505, 499, 500] and RunState.total_max_hp() == 100, "reset publishes starting balance and clears bonus max HP")
+	check(balances == [start_money + 5, start_money - 1, start_money] and RunState.total_max_hp() == 100, "reset publishes starting balance and clears bonus max HP")
 
 
 func test_wager_limits() -> void:
@@ -354,10 +356,10 @@ func test_wager_limits() -> void:
 	ui.bet_button.pressed.emit()
 	check(ui.deal_button.disabled, "zero bet is disabled when chips are available")
 	ui.bet_slider.value = 1000
-	check(ui.bet_slider.value == 500 and not ui.deal_button.disabled, "slider caps bet at wallet balance")
+	check(ui.bet_slider.value == start_money and not ui.deal_button.disabled, "slider caps bet at wallet balance")
 	set_draw_order(battle.game, ["10H", "9S", "6D", "8C", "KS"])
 	ui.deal_button.pressed.emit()
-	check(RunState.money == 0 and battle.current_bet == 500, "all-in deal spends exact balance")
+	check(RunState.money == 0 and battle.current_bet == start_money, "all-in deal spends exact balance")
 	ui.hit_button.pressed.emit()
 	check(RunState.money == 0, "bust earns no ordinary payout")
 	ui.next_round_button.pressed.emit()
@@ -382,7 +384,7 @@ func test_combat_upgrades() -> void:
 	battle.battle_ui.hit_button.pressed.emit()
 	check(battle.game.outcome == "win" and battle.game.dealer_hand.size() == 2, "24 auto-stands and modified dealer holds 15")
 	check(battle.boss_hp == maxi(0, hp - 11), "damage upgrade applies to the real battle")
-	check(main.money_label.text == "510", "battle payout updates casino HUD")
+	check(main.money_label.text == str(start_money + 10), "battle payout updates casino HUD")
 
 
 func set_draw_order(game, cards: Array) -> void:
@@ -449,4 +451,4 @@ func play_boss_run(won: bool) -> void:
 	screen.get_node("Button").pressed.emit()
 	await get_tree().scene_changed
 	check(get_tree().current_scene.scene_file_path == TITLE, "retry returns to title")
-	check(RunState.hp == 100 and RunState.money == 500 and RunState.inventory.is_empty(), "retry resets run resources")
+	check(RunState.hp == 100 and RunState.money == start_money and RunState.inventory.is_empty(), "retry resets run resources")

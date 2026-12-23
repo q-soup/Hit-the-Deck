@@ -30,7 +30,7 @@ This table uses the shipped README and game as its requirements baseline. Match 
 | Wager chips and maintain the HUD | `state`, `inventory_stats`, `combat`, `wager_limits`, `combat_upgrades` | Valid transactions update balances and emit signals. All-in, empty-wallet, win, push, and loss paths are exercised. The HUD receives combat payout updates. |
 | Buy upgrades and drinks | `shop`, `bar`, `inventory_stats` | Purchases charge the displayed price, grant inventory, enforce affordability or capacity, and update sold state. The slot reroll refreshes stock for a fee. |
 | View items and apply combat modifiers | `floor`, `inventory_stats`, `combat`, `combat_upgrades`, `state` | Inventory displays acquired gear. Item stats stack and affect armor, damage, drink capacity, max HP, the player target, and the dealer stand threshold. Dealer loadouts respect their generated budget. |
-| Defeat regular enemies or retreat | `combat`, `exit_match` | Defeated enemies stay defeated. R works before betting and after nonterminal settlement, preserves earned chips, and is blocked during active and terminal hands. |
+| Defeat regular enemies or retreat | `combat`, `exit_match` | Defeated enemies stay defeated. Beating a fodder enemy pays its reward. R works only before the first hand and is blocked after that. |
 | Reach victory or defeat and retry | `win`, `loss`, `run_victory`, `run_defeat` | Real combat can reach either ending. Retry returns to the title with reset health, chips, and inventory. |
 
 ## Manual playtest checklist

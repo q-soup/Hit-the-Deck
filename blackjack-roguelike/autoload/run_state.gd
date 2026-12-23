@@ -7,6 +7,7 @@ signal pause_toggled(is_paused: bool)
 signal inventory_changed
 
 const START_HP = 100
+const START_MONEY = 100
 enum State {PLAYING, PAUSED, GAME_OVER}
 var inventory: Array[String] = []
 var stats: Dictionary = {}
@@ -44,7 +45,7 @@ func set_paused(paused: bool):
 
 var max_hp = START_HP
 var hp = START_HP
-var money: int = 500 #used for demo purposes
+var money: int = START_MONEY #used for demo web deployment purposes
 var deck: Array = [] #will change once someone finishes the card resource
 var beaten_bosses: Array[String] = []
 var flags: Array[String] = []
@@ -53,7 +54,7 @@ var flags: Array[String] = []
 func reset_run():
 	max_hp = START_HP
 	hp = max_hp
-	money = 500 #for demo purposes
+	money = START_MONEY #for demo web deployment purposes
 	inventory.clear()
 	_recalc()
 	deck.clear()

@@ -18,7 +18,7 @@ Made for CSE2410 at Florida Tech by Jude-Anne Forsythe, James Wells, Jules Siege
 
 ### Running the Tests
 
-The regression suite runs **115 checks across 16 scenarios**. It includes unit tests for blackjack rules and run state, integration tests for shops and combat, and two end-to-end tests that play through the final boss to victory or defeat and verify that retrying resets the run.
+The regression suite runs **117 checks across 16 scenarios**. It includes unit tests for blackjack rules and run state, integration tests for shops and combat, and two end-to-end tests that play through the final boss to victory or defeat and verify that retrying resets the run.
 
 1. Install Python 3.9 or newer and Godot 4.7.2.
 2. Open `blackjack-roguelike/project.godot` in Godot and let the assets finish importing.
@@ -44,7 +44,7 @@ python3 blackjack-roguelike/tests/regression/run.py
 
 The suite runs headless, so no game window opens. To run only one group, append `--group unit`, `--group integration`, or `--group e2e`.
 
-A successful full run ends with `16/16 scenarios passed (115 passing checks)` and `Failed scenarios: none`. If a scenario fails, the runner prints the failed check or Godot error.
+A successful full run ends with `16/16 scenarios passed (117 passing checks)` and `Failed scenarios: none`. If a scenario fails, the runner prints the failed check or Godot error.
 
 See the [requirement coverage table and manual playtest checklist](blackjack-roguelike/tests/regression/README.md) for details.
 
