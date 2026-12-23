@@ -19,6 +19,7 @@ var dealer: DealerData
 var boss_hp: int
 var current_bet := 0
 var can_exit_fight := false
+var first_hand := true #can only leave before the first deal
 
 func _ready() -> void:
 	start_battle()
@@ -64,7 +65,7 @@ func _on_next_round_pressed() -> void:
 
 #clears the table and shows the bet ui
 func begin_betting() -> void:
-	can_exit_fight = true
+	can_exit_fight = first_hand
 	shown_player = 0
 	shown_dealer = 0
 	hole_revealed = false
@@ -73,11 +74,12 @@ func begin_betting() -> void:
 	battle_ui.set_buttons_enabled(false)
 	battle_ui.set_totals(0, 0)
 	battle_ui.set_hp(RunState.hp, boss_hp)
-	battle_ui.show_betting(RunState.money)
+	battle_ui.show_betting(RunState.money, can_exit_fight)
 
 #takes the bet and deals the hand
 func _on_deal_pressed(bet: int) -> void:
 	can_exit_fight = false
+	first_hand = false
 	current_bet = mini(bet, RunState.money)
 	RunState.spend_money(current_bet)   # held until the hand resolves
 	battle_ui.hide_betting()
@@ -118,7 +120,7 @@ func _on_round_ended(result: String, message: String) -> void:
 	elif RunState.hp == 0:
 		message = "You lost..."
 	
-	can_exit_fight = boss_hp > 0 and RunState.hp > 0
+	can_exit_fight = false #no leaving once youve played a hand
 	battle_ui.react(result)
 	battle_ui.show_result(message, can_exit_fight)
 	battle_ui.set_buttons_enabled(false)

@@ -5,6 +5,7 @@ var defeated := false
 @export var max_hp := 20 #set per enemy in the inspector
 @export var damage := 5
 @export var portrait: Texture2D
+@export var reward := 25 #chips for beating it, set per enemy in the inspector
 signal battle_requested(fodder_enemy)
 
 
